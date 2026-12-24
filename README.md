@@ -55,7 +55,7 @@ Pages henüz etkin değilse Actions'ta `configure-pages` adımında hata alınab
 
 ## Kullanım
 
-Uygulamada **Dosyalar**, **Programlar**, **Terminal**, **Galeri** ve **Hakkında** bölümleri bulunur. Arşivdeki örnekleri veya sanal diskteki dosyaları kullanabilirsiniz. **Gezegenler** başlatıcısı varsayılan olarak entegre **Güneş Sistemi** modelini açar; **Gezegen Küreleri** ve **Galaksi Yüzeyi** sekmeleri önceki inceleme araçlarını korur. **Harita** başlatıcısı mevcut HYG/OpenNGC atlasını değiştirmeden korur.
+Uygulamada **Dosyalar**, **Programlar**, **Terminal**, **Galeri** ve **Hakkında** bölümleri bulunur. Arşivdeki örnekleri veya sanal diskteki dosyaları kullanabilirsiniz. **Harita** başlatıcısı tek pencerede beş sekme sunar: **2B Atlas**, **3B Samanyolu**, **Güneş Sistemi**, **Gezegen Küreleri** ve **Galaksi Yüzeyi**. Ayrı bir **Gezegenler** başlatıcısı yoktur; mevcut HYG/OpenNGC atlası ve FITS araçları korunur.
 
 Terminal örnekleri:
 
@@ -95,8 +95,8 @@ src/lib/solarData.ts         Güneş Sistemi sayısal verileri ve yapı/atıf me
 src/lib/solarSystemScene.ts  Güneş Sistemi yörünge, doku ve simülasyon motoru
 src/lib/spaceData.ts         Gezegen, galaksi ve offline şehir metadata'sı
 src/data/map/                Gömülü pinned katalog alt kümeleri
-src/components/apps/SkyMap.tsx 2B atlas / 3B Samanyolu harita penceresi (değiştirilmedi)
-src/components/apps/SpaceAtlas.tsx Güneş Sistemi, gezegen küreleri ve galaksi sekmeleri
+src/components/apps/SkyMap.tsx Harita penceresi; beş görünüme tek sekme çubuğuyla erişim
+src/components/apps/SpaceAtlas.tsx Harita içinde yeniden kullanılan Güneş Sistemi, gezegen küreleri ve galaksi görünümleri
 src/components/apps/SolarSystem.tsx Güneş Sistemi arayüzü ve bilgi paneli
 public/data/                 Yerleşik arşiv, örnek FITS, katalog ve uzay dokusu kopyaları
 public/data/space/           Offline gezegen/galaksi dokuları ve kaynak manifestosu
