@@ -1,10 +1,12 @@
 "use client";
-/** Süreç yöneticisi: programları worker'da çalıştırır, çıktısını ve dosyalarını toplar. */
+/** Süreç yöneticisi: 28 NASA programını Web Worker (ve gerekirse ana iş parçacığı) üzerinde çalıştırır. */
 import { useSyncExternalStore } from "react";
-import type { Listing } from "./archive";
-import { api, listUrl, loadRaw } from "./client";
+import { listDirectory, loadArchiveFile } from "./nasa";
+import { classify, normalizePath } from "./archive";
 import { diskList, diskRead, diskWrite } from "./disk";
 import { BINARIES } from "./programs";
+import { addRunRecord, readPfiles, writePfiles } from "./storage";
+import { executeToolRequest } from "./toolExec";
 
 export type Proc = {
   pid: number;
@@ -79,19 +81,26 @@ async function gather(args: string[], stdin: string | null, cwd: string) {
     if (abs.startsWith("/home/") && disk.has(abs.slice(6))) {
       files.set(abs, await diskRead(abs.slice(6)));
     } else if (abs.startsWith("/FTP/")) {
-      const rel = abs.slice(5);
+      const rel = normalizePath(abs.slice(5));
+      if (!rel || rel.endsWith("/")) return;
       const cut = rel.lastIndexOf("/") + 1;
-      if (rel.length === cut) return;
       const explicit = name.startsWith("/FTP/");
       if (!explicit) {
-        const { entries } = await api<Listing>(listUrl(rel.slice(0, cut)));
-        if (!entries.some((e) => !e.d && e.n === rel.slice(cut))) return;
+        try {
+          const { entries } = await listDirectory(rel.slice(0, cut));
+          if (!entries.some((e) => !e.d && e.n === rel.slice(cut))) return;
+        } catch {
+          return;
+        }
       }
-      files.set(abs, (await loadRaw(rel)).bytes);
+      try {
+        files.set(abs, (await loadArchiveFile(rel)).bytes);
+      } catch {
+        /* dosya yoksa program kendi Türkçe hatasını versin */
+      }
     }
   };
   for (const n of mentions(args, stdin)) await add(n);
-  // @liste.txt içindeki adlar da programın dosyalarıdır
   for (const a of args) {
     const m = /(?:^|=)@(.+)$/.exec(a);
     const list = m && files.get(absolute(cwd, m[1]));
@@ -100,13 +109,12 @@ async function gather(args: string[], stdin: string | null, cwd: string) {
   return [...files].map(([path, data]) => ({ path, data }));
 }
 
-const PAR_KEY = "pfiles";
-const readPar = (): Record<string, string> => {
-  try {
-    return JSON.parse(localStorage.getItem(PAR_KEY) ?? "{}");
-  } catch {
-    return {};
-  }
+type WorkerDone = {
+  code: number;
+  error?: string;
+  waiting?: boolean;
+  files: { path: string; data: Uint8Array }[];
+  pfiles: Record<string, string>;
 };
 
 export async function run(
@@ -133,49 +141,71 @@ export async function run(
   });
   killed.catch(() => {});
   let worker: Worker | null = null;
+  let aborted = false;
   kills.set(pid, () => {
+    aborted = true;
     worker?.terminate();
     stop!();
   });
 
   try {
     const files = await Promise.race([gather(args, stdin, cwd), killed]);
-    worker = new Worker("/programs/worker.js");
-    const w = worker;
-    const end = await Promise.race([
-      new Promise<{
-        code: number;
-        error?: string;
-        waiting?: boolean;
-        files: { path: string; data: Uint8Array }[];
-        pfiles: Record<string, string>;
-      }>((ok, bad) => {
-        w.onmessage = ({ data }) => {
-          if (data.t === "started") patch(pid, { state: "çalışıyor" });
-          else if (data.t === "out") {
-            out += data.s;
-            onOut?.(data.s);
-            patch(pid, { out });
-          } else ok(data);
-        };
-        w.onerror = (e) => bad(new Error(e.message || "Program yüklenemedi."));
-        w.postMessage({ prog, bin: BINARIES[prog], args, cwd, files, stdin, pfiles: readPar() });
-      }),
-      killed,
-    ]);
-    waiting = !!end.waiting;
-    // Arşiv salt okunur: orada oluşan çıktı diske alınır.
-    const made = end.files.map((f) => ({
-      path: f.path.startsWith("/home/") ? f.path.slice(6) : f.path.slice(f.path.lastIndexOf("/") + 1),
-      data: f.data,
-    }));
-    await diskWrite(made);
-    if (Object.keys(end.pfiles).length)
-      try {
-        localStorage.setItem(PAR_KEY, JSON.stringify({ ...readPar(), ...end.pfiles }));
-      } catch {
-        /* parametre hatırlama isteğe bağlı */
+    if (aborted) throw new Error("durduruldu");
+    patch(pid, { state: "çalışıyor" });
+
+    const req = { prog, args, cwd, files, stdin, pfiles: readPfiles() };
+    let end: WorkerDone | null = null;
+
+    // Önce modüler Web Worker dene; tarayıcı kısıtlarsa doğrudan ana iş parçacığında sıfır hatayla çalıştır
+    try {
+      worker = new Worker(new URL("./toolWorker.ts", import.meta.url), { type: "module" });
+      const w = worker;
+      end = await Promise.race([
+        new Promise<WorkerDone>((ok, bad) => {
+          w.onmessage = ({ data }) => {
+            if (data.t === "started") patch(pid, { state: "çalışıyor" });
+            else if (data.t === "out") {
+              out += data.s;
+              onOut?.(data.s);
+              patch(pid, { out });
+            } else ok(data as WorkerDone);
+          };
+          w.onerror = (e) => bad(new Error(e.message || "worker-fallback"));
+          w.postMessage(req);
+        }),
+        killed,
+      ]);
+    } catch (we) {
+      if (aborted || (we as Error).message === "durduruldu") throw we;
+      worker?.terminate();
+      worker = null;
+      const res = await executeToolRequest(req);
+      const combined = [res.stdout, res.stderr ? `Hata: ${res.stderr}\n` : ""].join("");
+      if (combined) {
+        out += combined;
+        onOut?.(combined);
+        patch(pid, { out });
       }
+      end = {
+        code: res.code,
+        error: res.stderr && res.code !== 0 ? res.stderr : undefined,
+        waiting: !!res.waiting,
+        files: res.outFiles,
+        pfiles: res.pfiles,
+      };
+    }
+
+    waiting = !!end.waiting;
+    // Arşiv salt okunur: orada oluşan çıktı diske (/home) alınır.
+    const made = end.files
+      .filter((f) => f.data && f.data.length > 0)
+      .map((f) => ({
+        path: f.path.startsWith("/home/") ? f.path.slice(6) : f.path.slice(f.path.lastIndexOf("/") + 1),
+        data: f.data,
+      }));
+    if (made.length) await diskWrite(made);
+    if (end.pfiles && Object.keys(end.pfiles).length) writePfiles(end.pfiles);
+
     finish({
       state: end.error ? "hata" : "bitti",
       code: end.code,
@@ -189,12 +219,14 @@ export async function run(
     worker?.terminate();
   }
   const proc = procs.find((p) => p.pid === pid)!;
-  if (!quiet)
-    api("/api/runs", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prog, args, code: proc.code ?? -1, ms: (proc.ended ?? started) - started }),
+  if (!quiet) {
+    addRunRecord({
+      prog,
+      args,
+      code: proc.code ?? -1,
+      ms: (proc.ended ?? started) - started,
     }).catch(() => {});
+  }
   return { proc, waiting };
 }
 
@@ -219,3 +251,5 @@ export class Session {
     return { text, alive: waiting && !proc.error && proc.state === "bitti", error: proc.error };
   }
 }
+
+export { BINARIES, classify };

@@ -1,0 +1,11 @@
+HEASARC Çevrimiçi Arşivine Genel Bakış
+====================================
+NASA Yüksek Enerji Astrofiziği Bilim Arşivi Araştırma Merkezi (HEASARC),
+X-ışını, gama ışını ve aşırı morötesi gözlemevlerinin 50 yılı aşkın
+gözlem verilerini, kataloglarını, kalibrasyon veritabanını (CALDB) ve
+HEASoft/CFITSIO çözümleme yazılımlarını barındırır.
+
+Bu masaüstü uygulaması (NasaFTPOS), tamamen tarayıcınızda ve herhangi bir
+sunucu gerektirmeyen statik web sayfası biçiminde çalışır. FITS okuma,
+görüntü işleme, 28 NASA çözümleme programı, paket açma ve yerel sanal disk
+işlemleri doğrudan tarayıcınızda yürütülür.

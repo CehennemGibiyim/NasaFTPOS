@@ -1,0 +1,3 @@
+ra, r, a, 0.0, 0.0, 360.0, 'Right Ascension J2000'
+dec, r, a, 0.0, -90.0, 90.0, 'Declination J2000'
+vmag, r, a, 9.0, -2.0, 20.0, 'Visual magnitude'

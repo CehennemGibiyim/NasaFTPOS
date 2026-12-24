@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { formatBytes, relativeDay, type Listing } from "@/lib/archive";
-import { listUrl, useApi } from "@/lib/client";
+import { formatBytes, relativeDay } from "@/lib/archive";
+import { useListing } from "@/lib/client";
 import { useDesk } from "../desk";
 import { Busy, Problem } from "../ui";
 
@@ -17,7 +17,7 @@ export function Catalogs() {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(0);
   const path = `heasarc/dbase/${dir}/`;
-  const { data, error, loading, reload } = useApi<Listing>(listUrl(path));
+  const { data, error, loading, reload } = useListing(path);
   const low = q.toLowerCase();
   const rows = (data?.entries ?? []).filter((e) => !e.d && (!q || e.n.toLowerCase().includes(low)));
   const pages = Math.max(1, Math.ceil(rows.length / 200));

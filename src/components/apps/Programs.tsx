@@ -40,8 +40,8 @@ export function Programs() {
         {tab === "installed" ? (
           <>
             <p className="mb-4 max-w-prose text-sm">
-              Bunlar taklit değil. Kaynak kodları arşivden alınıp tarayıcı için derlendi ve bilgisayarınızda
-              çalışıyor. Terminalden de adlarıyla çağırabilirsiniz.
+              Bunlar tarayıcıda yerel TypeScript motorlarıyla çalışan programlardır. Dosyalarınızı
+              bilgisayarınızdan çıkarmadan çalışır; Terminalden de adlarıyla çağırabilirsiniz.
             </p>
             {(Object.keys(GROUPS) as Program["group"][]).map((g) => {
               const items = list.filter((p) => p.group === g);

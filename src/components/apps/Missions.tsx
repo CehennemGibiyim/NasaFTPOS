@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { relativeDay, type Listing } from "@/lib/archive";
-import { listUrl, useApi } from "@/lib/client";
+import { relativeDay } from "@/lib/archive";
+import { useListing } from "@/lib/client";
 import { GROUP_LABEL, MISSIONS, type Mission } from "@/lib/missions";
 import { useDesk } from "../desk";
 
@@ -15,7 +15,7 @@ const TONE: Record<Mission["group"], string> = {
 
 export function Missions() {
   const { openPath } = useDesk();
-  const { data } = useApi<Listing>(listUrl(""));
+  const { data } = useListing("");
   const [group, setGroup] = useState<Mission["group"] | "all">("all");
   const [sel, setSel] = useState<Mission>(MISSIONS.find((m) => m.dir === "fermi")!);
   const now = new Date().getUTCFullYear();

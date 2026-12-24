@@ -1,21 +1,12 @@
 "use client";
-import { useApi } from "@/lib/client";
+import { useStatus } from "@/lib/client";
 import { ARCHIVE_URL } from "@/lib/archive";
 import { useDesk } from "../desk";
 import { Problem } from "../ui";
 
-type Status = {
-  ok: boolean;
-  latency: number;
-  server: string | null;
-  checkedAt: string;
-  active: number;
-  queued: number;
-};
-
 export function About() {
   const { open, openPath } = useDesk();
-  const { data, error, loading, reload } = useApi<Status>("/api/status");
+  const { data, error, loading, reload } = useStatus();
   const row = (k: string, v: string) => (
     <div className="flex justify-between gap-4 border-b border-rule/60 py-1.5">
       <dt className="text-soft">{k}</dt>
@@ -37,21 +28,33 @@ export function About() {
       <section>
         <h3 className="mb-1 font-cond text-lg font-semibold">Programlar gerçek mi?</h3>
         <p>
-          Evet. CFITSIO, HEASoft ft* araçları, PIMMS, Viewing ve McCammon kodlarının C ve Fortran kaynağı arşivden
-          alınıp WebAssembly&apos;ye derlendi. Tarayıcınızda çalışır, dosyalarınız bilgisayarınızdan çıkmaz. PIMMS
-          plazma modellerinde yalnızca Güneş bolluğu tabloları vardır. XSPEC gibi büyük paketler taşınmadı.
+          Evet. CFITSIO, HEASoft ft* araçları, PIMMS, Viewing ve McCammon hesapları
+          TypeScript ile tarayıcınızda yerel olarak çalışır. Dosyalarınız bilgisayarınızdan çıkmaz; NASA'da program çalıştırılmaz.
+          XSPEC gibi büyük paketler bu statik sürümde yer almaz.
         </p>
       </section>
       <section>
-        <h3 className="mb-1 font-cond text-lg font-semibold">Sunucu</h3>
+        <h3 className="mb-1 font-cond text-lg font-semibold">Sunucusuz çalışma</h3>
         {error && <Problem text={error} retry={() => reload()} />}
         <dl>
-          {row("Durum", loading && !data ? "Bakılıyor" : data?.ok ? "Yanıt veriyor" : "Yanıt vermiyor")}
-          {data && row("Yanıt süresi", `${data.latency} ms`)}
-          {data?.server && row("Kendini tanıttığı ad", data.server)}
+          {row(
+            "Durum",
+            loading && !data
+              ? "Bakılıyor"
+              : data?.live
+                ? "Yanıt veriyor"
+                : data?.latency
+                  ? "Yanıt vermiyor"
+                  : "Yerleşik arşiv",
+          )}
+          {data?.live && row("Yanıt süresi", `${data.latency} ms`)}
+          {data?.server && data.live && row("Kendini tanıttığı ad", data.server)}
           {data && row("Son yoklama", new Date(data.checkedAt).toLocaleTimeString("tr-TR"))}
           {data && row("Şu anki bağlantı / bekleyen", `${data.active} / ${data.queued}`)}
         </dl>
+        <button className="btn mt-3" onClick={reload} disabled={loading}>
+          {loading ? "Yoklanıyor" : "NASA canlı durumunu yokla"}
+        </button>
       </section>
       <section>
         <h3 className="mb-1 font-cond text-lg font-semibold">Arşive saygı</h3>

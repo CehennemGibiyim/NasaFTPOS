@@ -1,7 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { classify, formatBytes, originalUrl, type Listing } from "@/lib/archive";
-import { api, listUrl, loadFile, loadRaw } from "@/lib/client";
+import { classify, formatBytes, originalUrl } from "@/lib/archive";
+import { loadFile, loadRaw } from "@/lib/client";
+import { listDirectory, searchLocalArchive } from "@/lib/nasa";
+import { assetUrl } from "@/lib/paths";
 import { diskList, diskRemove, diskWrite } from "@/lib/disk";
 import { INTERACTIVE, programOf, PROGRAMS } from "@/lib/programs";
 import { absolute, kill, listProcs, run, Session } from "@/lib/runner";
@@ -79,7 +81,7 @@ async function list(abs: string): Promise<Node[]> {
   }
   if (abs === "/FTP" || abs.startsWith("/FTP/")) {
     const p = abs === "/FTP" ? "" : `${abs.slice(5)}/`;
-    return (await api<Listing>(listUrl(p))).entries.map((e) => ({ name: e.n, dir: e.d, size: e.b, m: e.m }));
+    return (await listDirectory(p)).entries.map((e) => ({ name: e.n, dir: e.d, size: e.b, m: e.m }));
   }
   throw new Error(`${abs}: böyle bir klasör yok`);
 }
@@ -250,9 +252,7 @@ export function Terminal({ start }: { start?: string }) {
       case "find": {
         if (arg.length < 2) throw new Error("find: en az iki harf yazın");
         const mine = (await diskList()).filter((f) => f.path.toLowerCase().includes(arg.toLowerCase()));
-        const r = await api<{ results: { path: string; e: { n: string; d: boolean } }[]; more: boolean }>(
-          `/api/search?q=${encodeURIComponent(arg)}`,
-        );
+        const r = await searchLocalArchive(arg);
         const all = [
           ...mine.map((f) => `/home/${f.path}`),
           ...r.results.map((x) => `/FTP/${x.path}${x.e.n}${x.e.d ? "/" : ""}`),
@@ -311,7 +311,7 @@ export function Terminal({ start }: { start?: string }) {
         const p = programOf(arg);
         if (!p) throw new Error(`${arg}: kurulu program değil. Liste için: programs`);
         if (!p.help) return `${p.title}\n${p.about}\nKaynak: /FTP/${p.source}${INTERACTIVE.has(p.id) ? `\nProgramın içinde help yazabilirsiniz.` : ""}`;
-        const html = await (await fetch(`/programs/help/${p.help}`)).text();
+        const html = await (await fetch(assetUrl(`programs/help/${p.help}`))).text();
         return new DOMParser().parseFromString(html, "text/html").body.textContent!.replace(/\n{3,}/g, "\n\n").trim();
       }
       case "ps":
@@ -325,7 +325,7 @@ export function Terminal({ start }: { start?: string }) {
         if (!kill(Number(arg))) throw new Error(`${arg}: çalışan böyle bir süreç yok`);
         return "";
       case "uname":
-        return "HEASARC masaüstü, WebAssembly. Programlar NASA kaynak kodundan derlendi ve tarayıcınızda çalışır.\nNASA sunucusunda komut çalıştırılmaz; /FTP yalnızca okunur.";
+        return "HEASARC masaüstü, tamamen tarayıcı içi TypeScript. Programlar yerel olarak çalışır.\nNASA sunucusunda komut çalıştırılmaz; /FTP yalnızca okunur.";
       case "clear":
         setLines([]);
         return null;

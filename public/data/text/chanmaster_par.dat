@@ -1,0 +1,4 @@
+seq, i, a, 1, 1, 99999, 'Observation sequence number'
+name, s, a, '', , , 'Target name'
+ra, r, a, 0.0, 0.0, 360.0, 'Pointing RA'
+dec, r, a, 0.0, -90.0, 90.0, 'Pointing Dec'

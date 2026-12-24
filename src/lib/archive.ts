@@ -1,4 +1,4 @@
-/** Sunucu ve tarayıcının ortak kullandığı arşiv kuralları. */
+/** Tarayıcının kullandığı HEASARC arşiv kuralları ve yol yardımcıları. */
 export const ARCHIVE_URL = "https://heasarc.gsfc.nasa.gov/FTP/";
 
 export type Entry = {
@@ -18,6 +18,8 @@ export type Listing = {
   fetchedAt: string;
   cached: boolean;
   stale: boolean;
+  /** "live" = NASA'dan canlı alındı, "local" = yerleşik HEASARC kopyası */
+  source?: "live" | "local";
 };
 
 export type Kind = "dir" | "image" | "fits" | "text" | "pdf" | "archive" | "other";
@@ -46,7 +48,7 @@ export function classify(name: string): Kind {
     /\.(txt|html?|log|dat|tdat|asc|ascii|lis|lst|par|md|csv|json|xml|c|cc|cpp|cxx|h|hh|f|for|f77|f90|inc|py|pl|pm|pro|java|js|css|sh|csh|tcl|awk|xco|xcm|cfg|cnf|conf|sum|md5|sha256|caldb|config|bib|tex|sty|ps|eps|hlp|help|guide|man|doc|mdl|area|special|idx|dict|com|mod|list|template|tpl|cmake|ya?ml|toml|mk|am|ac|in|spec|patch|diff|sys|lin|l|y|i|1|shf)$/i.test(
       base,
     ) ||
-    /^(readme|00readme|ftp_|changes|license|copyright|index|release|install|makefile|copyright|copying|authors|news|todo|manifest|contents|configure|version)/i.test(base)
+    /^(readme|00readme|ftp_|changes|license|copyright|index|release|install|makefile|copying|authors|news|todo|manifest|contents|configure|version)/i.test(base)
   )
     return "text";
   return /\.gz$/i.test(name) ? "archive" : "other";
@@ -66,8 +68,6 @@ export const isLocal = (p: string) => p.startsWith("~");
 export const showPath = (p: string) =>
   p.startsWith("~/") ? `/home/${p.slice(2)}` : p.startsWith("~tmp/") ? `paket: ${p.slice(5)}` : `/${p}`;
 export const originalUrl = (p: string) => ARCHIVE_URL + encodePath(p);
-export const fileUrl = (p: string, bytes?: number) =>
-  `/api/file?path=${encodeURIComponent(p)}${bytes ? `&bytes=${bytes}` : ""}`;
 export const baseName = (p: string) => p.replace(/\/$/, "").split("/").pop() || "/";
 export const parentOf = (p: string) => p.replace(/[^/]+\/?$/, "");
 
@@ -93,6 +93,7 @@ export function parseSize(s: string): number | null {
 export function relativeDay(m: string | null): string {
   if (!m) return "–";
   const days = Math.floor((Date.now() - Date.parse(m.replace(" ", "T") + "Z")) / 864e5);
+  if (!Number.isFinite(days)) return m;
   if (days <= 0) return "bugün";
   if (days === 1) return "dün";
   if (days < 45) return `${days} gün önce`;

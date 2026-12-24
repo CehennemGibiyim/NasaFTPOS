@@ -9,9 +9,8 @@ import {
   parentOf,
   relativeDay,
   type Kind,
-  type Listing,
 } from "@/lib/archive";
-import { listUrl, useApi } from "@/lib/client";
+import { useListing } from "@/lib/client";
 import { missionOf } from "@/lib/missions";
 import { useDesk } from "../desk";
 import { ArchiveImg, Busy, DownloadLink, KindIcon, Problem, StarButton } from "../ui";
@@ -28,7 +27,7 @@ export function Explorer({ start, setTitle }: { start: string; setTitle: (t: str
   const [grid, setGrid] = useState(false);
   const [shown, setShown] = useState(PAGE);
   const path = nav.stack[nav.at];
-  const { data, error, loading, reload } = useApi<Listing>(listUrl(path, "&visit=1"));
+  const { data, error, loading, reload } = useListing(path, { visit: true });
 
   const reset = () => {
     setFilter("");
@@ -128,7 +127,7 @@ export function Explorer({ start, setTitle }: { start: string; setTitle: (t: str
           aria-label="NASA'dan yeniden oku"
           title="NASA'dan yeniden oku"
           disabled={loading}
-          onClick={() => reload("&refresh=1")}
+          onClick={() => reload(true)}
         >
           <RotateCw className="size-4" />
         </button>
