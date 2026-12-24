@@ -93,9 +93,15 @@ export function SkyAtlas({
     drag.current = null;
   };
 
-  const labelSize = Math.max(7, view.w / 85);
-  const markerRadius = Math.max(3, view.w / 150);
-  const showLabels = view.w < 560;
+  const labelSize = Math.max(6, view.w / 110);
+  const markerRadius = Math.max(1.25, view.w / 400);
+  const showLabels = view.w < 260;
+  const candidates = objects.filter((object) => {
+    if (object.id === selected?.id || view.w < 300 || object.kind !== "star") return true;
+    return (object.magnitude ?? 99) <= 3.5;
+  });
+  const visibleObjects = candidates.slice(0, view.w < 300 ? 5000 : 2000);
+  if (selected && !visibleObjects.some((object) => object.id === selected.id)) visibleObjects.unshift(selected);
 
   return (
     <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-[#050914]">
@@ -163,7 +169,7 @@ export function SkyAtlas({
           ))}
         </g>
         <g>
-          {objects.map((object) => {
+          {visibleObjects.map((object) => {
             const point = skyPosition(object.ra, object.dec);
             const active = selected?.id === object.id;
             const color = KIND_COLOR[object.kind];
@@ -191,7 +197,7 @@ export function SkyAtlas({
                   stroke={active ? "#ffffff" : "#07111f"}
                   strokeWidth="1"
                 />
-                {(active || showLabels) && (
+                {(active || (showLabels && (object.kind !== "star" || (object.magnitude ?? 99) <= 2))) && (
                   <text
                     x={point.x + markerRadius * 1.8}
                     y={point.y - markerRadius * 1.5}
