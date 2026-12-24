@@ -1,0 +1,2623 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "2026-12-24-media.2",
+  "generatedAt": "2026-12-24",
+  "coverage": {
+    "kind": "curated-research-snapshot",
+    "exhaustive": false,
+    "description": "NASA Science Mission Directorate'in beş bilimsel alanında, resmî görev ve veri merkezi sayfalarından derlenmiş araştırma snapshot'ı. Tam görev listesi veya gerçek zamanlı işletme durumu değildir."
+  },
+  "mediaPolicy": {
+    "localProcessingRequired": true,
+    "note": "Her katalog medya kaydı local: true ve paketlenmiş yerel dosyaya bağlıdır. Dış URL’ler yalnızca resmî provenance veya indirilen kaynak ayna içindir; oynatıcıya yönlendirmez. Yerel kopya, thumbnail/poster/video türevleri, kaynak, kredi, kullanım koşulu ve SHA-256 bilgileri public/data/nasa/media/manifest.json içinde tutulur."
+  },
+  "sources": [
+    {
+      "id": "science-missions",
+      "name": "NASA Science — All Science Missions",
+      "url": "https://science.nasa.gov/science-missions/",
+      "retrievedAt": "2026-12-24",
+      "note": "Beş bilim alanındaki görevler için resmî indeks; snapshot seçili örnekleri içerir."
+    },
+    {
+      "id": "nasa-a-z",
+      "name": "NASA — A–Z of NASA Missions",
+      "url": "https://www.nasa.gov/a-to-z-of-nasa-missions/",
+      "retrievedAt": "2026-12-24",
+      "note": "Geniş görev endeksi; insanlı uçuş, teknoloji ve uluslararası görevleri de içerebilir."
+    },
+    {
+      "id": "nasa-data-subject",
+      "name": "NASA — Data by Subject",
+      "url": "https://www.nasa.gov/nasa-data-by-subject/",
+      "retrievedAt": "2026-12-24",
+      "note": "Disipline göre arşivler, merkezler ve NASA genel veri portalları."
+    },
+    {
+      "id": "astrophysics-data",
+      "name": "NASA Astrophysics — Data",
+      "url": "https://science.nasa.gov/astrophysics/data/",
+      "retrievedAt": "2026-12-24",
+      "note": "HEASARC/LAMBDA, IRSA, MAST, ADS, NEA, NED ve SIMBAD veri kaynakları."
+    },
+    {
+      "id": "heasarc-missions",
+      "name": "HEASARC — High Energy Astrophysics Missions",
+      "url": "https://heasarc.gsfc.nasa.gov/docs/heasarc/missions/allmissions.html",
+      "retrievedAt": "2026-12-24",
+      "note": "Yüksek enerjili astrofizik görevleri için ayrı resmî arşiv listesi."
+    },
+    {
+      "id": "eosdis",
+      "name": "NASA EOSDIS",
+      "url": "https://www.earthdata.nasa.gov/about/esdis/eosdis",
+      "retrievedAt": "2026-12-24",
+      "note": "Dünya bilimi için dağıtık arşiv ve DAAC mimarisi."
+    },
+    {
+      "id": "nssdc",
+      "name": "NSSDCA Master Catalog",
+      "url": "https://nssdc.gsfc.nasa.gov/nmc/",
+      "retrievedAt": "2026-12-24",
+      "note": "Uzay bilimi görevleri, deneyleri ve veri koleksiyonları için master katalog."
+    },
+    {
+      "id": "pds",
+      "name": "NASA Planetary Data System",
+      "url": "https://pds.nasa.gov/",
+      "retrievedAt": "2026-12-24",
+      "note": "Gezegen bilimi verilerinin dağıtık düğümlerle korunması."
+    },
+    {
+      "id": "osdr",
+      "name": "NASA Open Science Data Repository",
+      "url": "https://osdr.nasa.gov/",
+      "retrievedAt": "2026-12-24",
+      "note": "Biyoloji ve fizik deneylerine ait metadata ve veri deposu."
+    },
+    {
+      "id": "smd-vision",
+      "name": "NASA Science Mission Directorate — Vision",
+      "url": "https://science.nasa.gov/about-us/smd-vision/",
+      "retrievedAt": "2026-12-24",
+      "note": "Earth Science, Planetary Science, Heliophysics, Astrophysics ve Biological and Physical Sciences beş bilimsel öncelik alanıdır."
+    },
+    {
+      "id": "open-data-api",
+      "name": "NASA Open Data — CKAN package_search",
+      "url": "https://data.nasa.gov/api/3/action/package_search",
+      "retrievedAt": "2026-12-24",
+      "note": "Canlı sorgu yalnızca kullanıcı başlattığında dataset metadata'sı arar; görev durum API'si değildir."
+    }
+  ],
+  "centers": [
+    {
+      "id": "heasarc",
+      "name": "High Energy Astrophysics Science Archive Research Center",
+      "acronym": "HEASARC",
+      "operator": "NASA GSFC / SAO",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "astrophysics"
+      ],
+      "kind": "archive",
+      "description": "Yüksek enerjili astrofizik görevlerinin EUV, X-ışını ve gama-ışını verilerini; Chandra arşivini ve analiz yazılımlarını saklar.",
+      "dataTypes": [
+        "EUV",
+        "X-ışını",
+        "gama ışını",
+        "FITS",
+        "HEASoft"
+      ],
+      "url": "https://heasarc.gsfc.nasa.gov/",
+      "sourceIds": [
+        "astrophysics-data",
+        "heasarc-missions"
+      ]
+    },
+    {
+      "id": "lambda",
+      "name": "Legacy Archive for Microwave Background Data Analysis",
+      "acronym": "LAMBDA",
+      "operator": "NASA GSFC / HEASARC",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "astrophysics"
+      ],
+      "kind": "archive",
+      "description": "Kozmik mikrodalga arka planı ve kozmoloji görevlerine ait arşiv, yazılım ve kaynakları işletir.",
+      "dataTypes": [
+        "CMB",
+        "sub-mm",
+        "kozmoloji",
+        "balon deneyleri"
+      ],
+      "url": "https://lambda.gsfc.nasa.gov/",
+      "sourceIds": [
+        "astrophysics-data"
+      ]
+    },
+    {
+      "id": "mast",
+      "name": "Mikulski Archive for Space Telescopes",
+      "acronym": "MAST",
+      "operator": "NASA / STScI",
+      "location": "Baltimore, Maryland, ABD",
+      "domains": [
+        "astrophysics"
+      ],
+      "kind": "archive",
+      "description": "Optik, morötesi ve yakın-kızılötesi görev verilerini; Hubble, Webb ve Roman gibi gözlemevlerinin ürünlerini dağıtır.",
+      "dataTypes": [
+        "optik",
+        "morötesi",
+        "yakın-kızılötesi",
+        "görüntü",
+        "spektrum"
+      ],
+      "url": "https://archive.stsci.edu/",
+      "sourceIds": [
+        "astrophysics-data",
+        "open-data-api"
+      ]
+    },
+    {
+      "id": "irsa",
+      "name": "IPAC Infrared Science Archive",
+      "acronym": "IRSA",
+      "operator": "NASA / IPAC / Caltech",
+      "location": "Pasadena, California, ABD",
+      "domains": [
+        "astrophysics"
+      ],
+      "kind": "archive",
+      "description": "Kızılötesi ve alt-milimetre görevlerinin kalibre edilmiş bilimsel ürünlerini kataloglar, görüntüler ve spektrumlarla sunar.",
+      "dataTypes": [
+        "kızılötesi",
+        "sub-mm",
+        "tarama",
+        "katalog",
+        "görüntü"
+      ],
+      "url": "https://irsa.ipac.caltech.edu/",
+      "sourceIds": [
+        "astrophysics-data"
+      ]
+    },
+    {
+      "id": "ned",
+      "name": "NASA/IPAC Extragalactic Database",
+      "acronym": "NED",
+      "operator": "NASA / IPAC / Caltech",
+      "location": "Pasadena, California, ABD",
+      "domains": [
+        "astrophysics"
+      ],
+      "kind": "archive",
+      "description": "Dış gökadalar için çok dalga boylu verileri, konumları, kırmızıya kaymaları ve bibliyografik bağlantıları birleştirir.",
+      "dataTypes": [
+        "gökada",
+        "kırmızıya kayma",
+        "çok dalga boylu",
+        "bibliyografi"
+      ],
+      "url": "https://ned.ipac.caltech.edu/",
+      "sourceIds": [
+        "astrophysics-data"
+      ]
+    },
+    {
+      "id": "nea",
+      "name": "NASA Exoplanet Archive / NExScI",
+      "acronym": "NEA",
+      "operator": "NASA / IPAC / Caltech",
+      "location": "Pasadena, California, ABD",
+      "domains": [
+        "astrophysics"
+      ],
+      "kind": "archive",
+      "description": "Ötegezegen ve ana yıldızlarına ait parametreleri, ışık eğrilerini, spektrumları ve analiz araçlarını toplar.",
+      "dataTypes": [
+        "ötegezegen",
+        "ışık eğrisi",
+        "spektrum",
+        "yıldız",
+        "radial velocity"
+      ],
+      "url": "https://exoplanetarchive.ipac.caltech.edu/",
+      "sourceIds": [
+        "astrophysics-data"
+      ]
+    },
+    {
+      "id": "ads",
+      "name": "Astrophysics Data System",
+      "acronym": "ADS",
+      "operator": "SAO / Harvard; NASA ortak anlaşması",
+      "location": "Cambridge, Massachusetts, ABD",
+      "domains": [
+        "astrophysics",
+        "heliophysics",
+        "planetary",
+        "earth"
+      ],
+      "kind": "portal",
+      "description": "Astronomi ve fizik literatürü için dijital kütüphane; bilim alanları arasında yayın ve metadata keşfi sağlar.",
+      "dataTypes": [
+        "makale",
+        "bibliyografi",
+        "DOI",
+        "literatür"
+      ],
+      "url": "https://ui.adsabs.harvard.edu/",
+      "sourceIds": [
+        "astrophysics-data",
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "simbad",
+      "name": "Set of Identifications, Measurements, and Bibliography for Astronomical Data",
+      "acronym": "SIMBAD",
+      "operator": "CDS / Fransa; SAO aynası",
+      "location": "Strasbourg, Fransa",
+      "domains": [
+        "astrophysics"
+      ],
+      "kind": "archive",
+      "description": "Yıldız, gökada ve diğer gök cisimleri için kimlik, ölçüm ve bibliyografi verilerini birleştirir.",
+      "dataTypes": [
+        "kimlik",
+        "astrometri",
+        "bibliyografi",
+        "gök cismi"
+      ],
+      "url": "https://simbad.cds.unistra.fr/",
+      "sourceIds": [
+        "astrophysics-data"
+      ]
+    },
+    {
+      "id": "nssdc",
+      "name": "NASA Space Science Data Coordinated Archive / Master Catalog",
+      "acronym": "NSSDCA",
+      "operator": "NASA GSFC",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "astrophysics",
+        "heliophysics",
+        "planetary"
+      ],
+      "kind": "archive",
+      "description": "Geçmiş, mevcut ve gelecekteki uzay bilim görevleri, deneyleri ve veri koleksiyonları için resmî master katalogdur.",
+      "dataTypes": [
+        "spacecraft",
+        "experiment",
+        "data collection",
+        "publication"
+      ],
+      "url": "https://nssdc.gsfc.nasa.gov/nmc/",
+      "sourceIds": [
+        "nssdc",
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "spdf",
+      "name": "Space Physics Data Facility",
+      "acronym": "SPDF",
+      "operator": "NASA GSFC",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "heliophysics"
+      ],
+      "kind": "archive",
+      "description": "Heliofizik verilerinin aktif ve kalıcı arşividir; CDAWeb, SSCweb ve OMNIweb hizmetlerini barındırır.",
+      "dataTypes": [
+        "plazma",
+        "manyetik alan",
+        "CDF",
+        "CDAWeb",
+        "uzay havası"
+      ],
+      "url": "https://spdf.gsfc.nasa.gov/",
+      "sourceIds": [
+        "nasa-data-subject",
+        "smd-vision"
+      ]
+    },
+    {
+      "id": "sdac",
+      "name": "Solar Data Analysis Center",
+      "acronym": "SDAC",
+      "operator": "NASA GSFC",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "heliophysics"
+      ],
+      "kind": "archive",
+      "description": "Güneş heliofizik verilerinin aktif ve kalıcı arşividir; Virtual Solar Observatory üzerinden erişim sağlar.",
+      "dataTypes": [
+        "Güneş",
+        "VSO",
+        "görüntü",
+        "spektrum",
+        "zaman serisi"
+      ],
+      "url": "https://umbra.nascom.nasa.gov/",
+      "sourceIds": [
+        "nasa-data-subject",
+        "smd-vision"
+      ]
+    },
+    {
+      "id": "ccmc",
+      "name": "Community Coordinated Modeling Center",
+      "acronym": "CCMC",
+      "operator": "NASA GSFC / çok ajans ortaklığı",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "heliophysics"
+      ],
+      "kind": "operations",
+      "description": "Uzay bilimi ve uzay havası modelleri için araştırma, geliştirme ve model karşılaştırma ortamı sağlar.",
+      "dataTypes": [
+        "model",
+        "uzay havası",
+        "simülasyon",
+        "veri asimileasyonu"
+      ],
+      "url": "https://ccmc.gsfc.nasa.gov/",
+      "sourceIds": [
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "cdaweb",
+      "name": "Coordinated Data Analysis Web",
+      "acronym": "CDAWeb",
+      "operator": "NASA GSFC / SPDF",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "heliophysics"
+      ],
+      "kind": "portal",
+      "description": "Uzay plazma ve manyetik alan verilerini görselleştirme, indirme ve analiz için sunan web hizmetidir.",
+      "dataTypes": [
+        "CDF",
+        "plazma",
+        "manyetik alan",
+        "zaman serisi"
+      ],
+      "url": "https://cdaweb.gsfc.nasa.gov/",
+      "sourceIds": [
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "pds",
+      "name": "Planetary Data System",
+      "acronym": "PDS",
+      "operator": "NASA / dağıtık düğümler",
+      "location": "ABD / çok kurum",
+      "domains": [
+        "planetary"
+      ],
+      "kind": "archive",
+      "description": "Gezegen görevlerinden gelen dijital ürünleri ve laboratuvar/alan verilerini kalıcı olarak saklar.",
+      "dataTypes": [
+        "gezegen",
+        "görüntü",
+        "atmosfer",
+        "jeoloji",
+        "küçük cisim"
+      ],
+      "url": "https://pds.nasa.gov/",
+      "sourceIds": [
+        "pds",
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "pds-atm",
+      "name": "PDS Atmospheres Node",
+      "acronym": "ATM",
+      "operator": "New Mexico State University / PDS",
+      "location": "Las Cruces, New Mexico, ABD",
+      "domains": [
+        "planetary"
+      ],
+      "kind": "archive",
+      "description": "Gezegen atmosferlerine ait görüntüleme dışı verileri ve türetilmiş ürünleri toplar, korur ve dağıtır.",
+      "dataTypes": [
+        "atmosfer",
+        "spektrum",
+        "radyasyon",
+        "bulut"
+      ],
+      "url": "https://pds-atmospheres.nmsu.edu/",
+      "sourceIds": [
+        "pds",
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "pds-geo",
+      "name": "PDS Geosciences Node",
+      "acronym": "GEO",
+      "operator": "Washington University / PDS",
+      "location": "St. Louis, Missouri, ABD",
+      "domains": [
+        "planetary"
+      ],
+      "kind": "archive",
+      "description": "Kara cisimlerinin yüzey, iç yapı ve jeofizik verilerini; ilgili laboratuvar ve alan çalışmalarını arşivler.",
+      "dataTypes": [
+        "jeoloji",
+        "yüzey",
+        "iç yapı",
+        "spektroskopi",
+        "radar"
+      ],
+      "url": "https://pds-geosciences.wustl.edu/",
+      "sourceIds": [
+        "pds",
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "pds-img",
+      "name": "PDS Cartography and Imaging Sciences Node",
+      "acronym": "IMG",
+      "operator": "NASA JPL / PDS",
+      "location": "Pasadena, California, ABD",
+      "domains": [
+        "planetary"
+      ],
+      "kind": "archive",
+      "description": "Güneş Sistemi görevlerinin birincil dijital görüntü koleksiyonlarını, haritaları ve görüntüleme araçlarını saklar.",
+      "dataTypes": [
+        "görüntü",
+        "kartoğrafya",
+        "kamera",
+        "harita"
+      ],
+      "url": "https://pds-imaging.jpl.nasa.gov/",
+      "sourceIds": [
+        "pds",
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "pds-ppi",
+      "name": "PDS Planetary Plasma Interactions Node",
+      "acronym": "PPI",
+      "operator": "UCLA / PDS",
+      "location": "Los Angeles, California, ABD",
+      "domains": [
+        "planetary",
+        "heliophysics"
+      ],
+      "kind": "archive",
+      "description": "Gezegen görevlerinin alan ve parçacık verilerini toplar, korur ve dağıtır.",
+      "dataTypes": [
+        "plazma",
+        "parçacık",
+        "manyetik alan",
+        "etkileşim"
+      ],
+      "url": "https://pds-ppi.igpp.ucla.edu/",
+      "sourceIds": [
+        "pds",
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "pds-rms",
+      "name": "PDS Ring-Moon Systems Node",
+      "acronym": "RMS",
+      "operator": "SETI Institute / PDS",
+      "location": "Mountain View, California, ABD",
+      "domains": [
+        "planetary"
+      ],
+      "kind": "archive",
+      "description": "Dış gezegen sistemlerindeki halkaları ve uyduları inceleyen uzaktan algılama ve okültasyon verilerini arşivler.",
+      "dataTypes": [
+        "halka",
+        "uydu",
+        "OPUS",
+        "okültasyon"
+      ],
+      "url": "https://pds-rings.seti.org/",
+      "sourceIds": [
+        "pds",
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "pds-sbn",
+      "name": "PDS Small Bodies Node",
+      "acronym": "SBN",
+      "operator": "University of Maryland / PDS",
+      "location": "College Park, Maryland, ABD",
+      "domains": [
+        "planetary"
+      ],
+      "kind": "archive",
+      "description": "Asteroit, kuyruklu yıldız, cüce gezegen ve Kuiper Kuşağı cisimlerine ait görev, yer ve laboratuvar verilerini arşivler.",
+      "dataTypes": [
+        "asteroit",
+        "kuyruklu yıldız",
+        "küçük cisim",
+        "MPC"
+      ],
+      "url": "https://pds-smallbodies.astro.umd.edu/",
+      "sourceIds": [
+        "pds",
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "naif",
+      "name": "Navigation and Ancillary Information Facility",
+      "acronym": "NAIF",
+      "operator": "NASA JPL / PDS",
+      "location": "Pasadena, California, ABD",
+      "domains": [
+        "planetary"
+      ],
+      "kind": "archive",
+      "description": "SPICE sistemini ve görevlerin gözlem geometrisi için gerekli ek yardımcı verilerini sağlar.",
+      "dataTypes": [
+        "SPICE",
+        "yörünge",
+        "gözlem geometrisi",
+        "kernels"
+      ],
+      "url": "https://naif.jpl.nasa.gov/",
+      "sourceIds": [
+        "pds",
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "astromat",
+      "name": "Astromaterials Data System",
+      "acronym": "AstroMat",
+      "operator": "NASA JSC / ortak kurumlar",
+      "location": "Houston, Texas, ABD",
+      "domains": [
+        "planetary",
+        "biological"
+      ],
+      "kind": "archive",
+      "description": "Ay, meteorit, yıldız tozu, kozmik toz ve asteroit örneklerinden alınan laboratuvar verileri için altyapı sağlar.",
+      "dataTypes": [
+        "örnek",
+        "laboratuvar",
+        "meteorit",
+        "ay",
+        "asteroit"
+      ],
+      "url": "https://www.astromat.org/",
+      "sourceIds": [
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "ahed",
+      "name": "Astrobiology Habitable Environments Database",
+      "acronym": "AHED",
+      "operator": "NASA Ames",
+      "location": "Moffett Field, California, ABD",
+      "domains": [
+        "planetary",
+        "biological"
+      ],
+      "kind": "archive",
+      "description": "Astrobioloji programına ait araştırmaları ve yaşanabilir ortam verilerini merkezi bir dijital kütüphanede toplar.",
+      "dataTypes": [
+        "astrobioloji",
+        "yaşanabilir ortam",
+        "literatür",
+        "veri yönetimi"
+      ],
+      "url": "https://www.nasa.gov/ames/ahed",
+      "sourceIds": [
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "eosdis",
+      "name": "Earth Observing System Data and Information System",
+      "acronym": "EOSDIS",
+      "operator": "NASA GSFC / ESDIS",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "portal",
+      "description": "Dünya gözlem verilerinin işlenmesi, arşivlenmesi, dağıtımı ve Common Metadata Repository üzerinden keşfi için dağıtık sistemdir.",
+      "dataTypes": [
+        "EOS",
+        "uydu",
+        "uçak",
+        "alan ölçümü",
+        "CMR"
+      ],
+      "url": "https://www.earthdata.nasa.gov/about/esdis/eosdis",
+      "sourceIds": [
+        "eosdis",
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "asdc",
+      "name": "Atmospheric Science Data Center",
+      "acronym": "ASDC",
+      "operator": "NASA Langley",
+      "location": "Hampton, Virginia, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "archive",
+      "description": "Radyasyon bütçesi, bulut, aerosoller ve troposferik bileşim verilerini arşivler.",
+      "dataTypes": [
+        "atmosfer",
+        "aerosol",
+        "bulut",
+        "radyasyon"
+      ],
+      "url": "https://www.earthdata.nasa.gov/centers/asdc-daac",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "asf",
+      "name": "Alaska Satellite Facility DAAC",
+      "acronym": "ASF",
+      "operator": "University of Alaska Fairbanks",
+      "location": "Fairbanks, Alaska, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "archive",
+      "description": "Sentetik açıklıklı radar, deniz buzu ve kutup süreçleri verilerini dağıtır.",
+      "dataTypes": [
+        "SAR",
+        "deniz buzu",
+        "kutup",
+        "jeofizik"
+      ],
+      "url": "https://www.earthdata.nasa.gov/centers/asf-daac",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "cddis",
+      "name": "Crustal Dynamics Distribution Information System",
+      "acronym": "CDDIS",
+      "operator": "NASA GSFC",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "archive",
+      "description": "Uzay jeodezisi ve katı Dünya verilerini sağlar.",
+      "dataTypes": [
+        "jeodezi",
+        "GNSS",
+        "SLR",
+        "katı Dünya"
+      ],
+      "url": "https://www.earthdata.nasa.gov/centers/cddis-daac",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "gesdisc",
+      "name": "Goddard Earth Sciences Data and Information Services Center",
+      "acronym": "GES DISC",
+      "operator": "NASA GSFC",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "archive",
+      "description": "Küresel yağış, güneş radyasyonu, atmosferik bileşim ve su/enerji döngüsü verilerini arşivler.",
+      "dataTypes": [
+        "yağış",
+        "atmosfer",
+        "radyasyon",
+        "su döngüsü"
+      ],
+      "url": "https://www.earthdata.nasa.gov/centers/gesdisc-daac",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "ghrc",
+      "name": "Global Hydrometeorology Resource Center DAAC",
+      "acronym": "GHRC",
+      "operator": "NASA Marshall / UAH",
+      "location": "Huntsville, Alabama, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "archive",
+      "description": "Yıldırım, şiddetli hava olayları ve hidrometeoroloji verilerini arşivler.",
+      "dataTypes": [
+        "yıldırım",
+        "kasırga",
+        "hidrometeoroloji",
+        "şiddetli hava"
+      ],
+      "url": "https://www.earthdata.nasa.gov/centers/ghrc-daac",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "laads",
+      "name": "Level 1 and Atmosphere Archive and Distribution System DAAC",
+      "acronym": "LAADS",
+      "operator": "NASA GSFC",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "archive",
+      "description": "MODIS seviye-1 radyans ve atmosfer ürünlerini arşivler ve dağıtır.",
+      "dataTypes": [
+        "MODIS",
+        "Level 1",
+        "radyans",
+        "atmosfer"
+      ],
+      "url": "https://www.earthdata.nasa.gov/centers/laads-daac",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "lpdaac",
+      "name": "Land Processes Distributed Active Archive Center",
+      "acronym": "LP DAAC",
+      "operator": "NASA / USGS EROS",
+      "location": "Sioux Falls, South Dakota, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "archive",
+      "description": "Kara yüzeyi, bitki örtüsü, yüzey yansıtıcılığı ve topografya ürünlerini arşivler.",
+      "dataTypes": [
+        "kara",
+        "bitki örtüsü",
+        "yüzey yansıtıcılığı",
+        "topografya"
+      ],
+      "url": "https://www.earthdata.nasa.gov/centers/lp-daac",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "nsidc",
+      "name": "National Snow and Ice Data Center DAAC",
+      "acronym": "NSIDC",
+      "operator": "CIRES / NOAA / NASA",
+      "location": "Boulder, Colorado, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "archive",
+      "description": "Kriyosfer, deniz buzu, buzul, kar ve donmuş zemin verilerini arşivler.",
+      "dataTypes": [
+        "kriyosfer",
+        "buz",
+        "kar",
+        "deniz buzu"
+      ],
+      "url": "https://www.earthdata.nasa.gov/centers/nsidc-daac",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "obdaac",
+      "name": "Ocean Biology Distributed Active Archive Center",
+      "acronym": "OB.DAAC",
+      "operator": "NASA GSFC",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "archive",
+      "description": "Okyanus biyolojisi, okyanus rengi ve deniz yüzeyi sıcaklığı ürünlerini dağıtır.",
+      "dataTypes": [
+        "okyanus biyolojisi",
+        "okyanus rengi",
+        "klorofil"
+      ],
+      "url": "https://www.earthdata.nasa.gov/centers/ob-daac",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "ornl",
+      "name": "Oak Ridge National Laboratory DAAC",
+      "acronym": "ORNL DAAC",
+      "operator": "Oak Ridge National Laboratory",
+      "location": "Oak Ridge, Tennessee, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "archive",
+      "description": "Biyokimyasal dinamikler, ekolojik veri ve çevresel süreçler için arşiv sağlar.",
+      "dataTypes": [
+        "ekoloji",
+        "biyokimya",
+        "karbon",
+        "alan kampanyası"
+      ],
+      "url": "https://www.earthdata.nasa.gov/centers/ornl-daac",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "podaac",
+      "name": "Physical Oceanography Distributed Active Archive Center",
+      "acronym": "PO.DAAC",
+      "operator": "NASA JPL",
+      "location": "Pasadena, California, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "archive",
+      "description": "Okyanus yüzey topografyası, sıcaklık, tuzluluk, rüzgâr ve akıntı verilerini arşivler.",
+      "dataTypes": [
+        "okyanus",
+        "topografya",
+        "sıcaklık",
+        "tuzluluk",
+        "rüzgâr"
+      ],
+      "url": "https://www.earthdata.nasa.gov/centers/po-daac",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "sedac",
+      "name": "Socioeconomic Data and Applications Center",
+      "acronym": "SEDAC",
+      "operator": "Columbia University / CIESIN",
+      "location": "Palisades, New York, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "archive",
+      "description": "Nüfus, arazi kullanımı ve insan-etki verilerini Dünya bilimi ile birleştirir.",
+      "dataTypes": [
+        "nüfus",
+        "arazi kullanımı",
+        "sosyoekonomik",
+        "coğrafi veri"
+      ],
+      "url": "https://www.earthdata.nasa.gov/centers/sedac-daac",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "espo",
+      "name": "Earth Science Project Office Data Archive",
+      "acronym": "ESPO",
+      "operator": "NASA GSFC",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "archive",
+      "description": "NASA uçak alan deneylerine ait ölçümleri ve ilgili bilgileri arşivler.",
+      "dataTypes": [
+        "uçak",
+        "alan kampanyası",
+        "ölçüm"
+      ],
+      "url": "https://espoarchive.nasa.gov/",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "oceancolor",
+      "name": "OceanColor Web / Ocean Biology Processing Group",
+      "acronym": "OceanColor",
+      "operator": "NASA GSFC",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "portal",
+      "description": "Okyanus rengi, deniz yüzeyi sıcaklığı ve tuzluluk ürünleri için koleksiyon, kalibre ve dağıtım hizmetleri sunar.",
+      "dataTypes": [
+        "okyanus rengi",
+        "klorofil",
+        "SST",
+        "OBPG"
+      ],
+      "url": "https://oceancolor.gsfc.nasa.gov/",
+      "sourceIds": [
+        "eosdis",
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "osdr",
+      "name": "NASA Open Science Data Repository",
+      "acronym": "OSDR",
+      "operator": "NASA Ames",
+      "location": "Moffett Field, California, ABD",
+      "domains": [
+        "biological"
+      ],
+      "kind": "archive",
+      "description": "Biyoloji ve fizik deneylerine ait full-text arama, veri dosyası ve metadata API'leri sunar.",
+      "dataTypes": [
+        "omics",
+        "deney",
+        "metadata",
+        "API",
+        "biyoloji"
+      ],
+      "url": "https://osdr.nasa.gov/",
+      "sourceIds": [
+        "osdr",
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "lsda",
+      "name": "Life Sciences Data Archive",
+      "acronym": "LSDA",
+      "operator": "NASA JSC",
+      "location": "Houston, Texas, ABD",
+      "domains": [
+        "biological"
+      ],
+      "kind": "archive",
+      "description": "Davranış, genetik, hücre/moleküler biyoloji, klinik tıp ve yaşam destek verilerini arşivler.",
+      "dataTypes": [
+        "yaşam bilimi",
+        "genetik",
+        "hücre",
+        "yaşam destek"
+      ],
+      "url": "https://lsda.jsc.nasa.gov/",
+      "sourceIds": [
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "hrp",
+      "name": "Human Research Program",
+      "acronym": "HRP",
+      "operator": "NASA",
+      "location": "ABD",
+      "domains": [
+        "biological"
+      ],
+      "kind": "operations",
+      "description": "İnsan uzay uçuşu için çevresel faktörler, fizyoloji, radyasyon ve insan faktörleri araştırmalarını yönetir.",
+      "dataTypes": [
+        "insan araştırması",
+        "radyasyon",
+        "fizyoloji",
+        "sağlık"
+      ],
+      "url": "https://www.nasa.gov/hrp/",
+      "sourceIds": [
+        "nasa-data-subject",
+        "smd-vision"
+      ]
+    },
+    {
+      "id": "open-data",
+      "name": "NASA Open Data Portal",
+      "acronym": "Open Data",
+      "operator": "NASA OCIO",
+      "location": "ABD",
+      "domains": [
+        "astrophysics",
+        "heliophysics",
+        "planetary",
+        "earth",
+        "biological"
+      ],
+      "kind": "portal",
+      "description": "Farklı NASA arşivlerinden dataset metadata kayıtlarını tek katalogda toplar; tek bir görev API'si değildir.",
+      "dataTypes": [
+        "data.json",
+        "CKAN API",
+        "metadata",
+        "dataset"
+      ],
+      "url": "https://data.nasa.gov/",
+      "sourceIds": [
+        "nasa-data-subject",
+        "open-data-api"
+      ]
+    },
+    {
+      "id": "cmr",
+      "name": "Common Metadata Repository",
+      "acronym": "CMR",
+      "operator": "NASA GSFC / ESDIS",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "portal",
+      "description": "Earthdata Search için Dünya bilimi granül ve koleksiyon metadata'sını indexler.",
+      "dataTypes": [
+        "CMR",
+        "metadata",
+        "granül",
+        "Earthdata"
+      ],
+      "url": "https://cmr.earthdata.nasa.gov/",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "gibs",
+      "name": "Global Imagery Browse Services",
+      "acronym": "GIBS",
+      "operator": "NASA GSFC / ESDIS",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "earth"
+      ],
+      "kind": "portal",
+      "description": "Binlerce uydu görüntü ürününe hızlı global erişim sağlayan görsel hizmettir.",
+      "dataTypes": [
+        "görüntü",
+        "uydu",
+        "GIBS",
+        "WMTS"
+      ],
+      "url": "https://gibs.earthdata.nasa.gov/",
+      "sourceIds": [
+        "eosdis"
+      ]
+    },
+    {
+      "id": "jpl",
+      "name": "Jet Propulsion Laboratory",
+      "acronym": "JPL",
+      "operator": "NASA / Caltech",
+      "location": "Pasadena, California, ABD",
+      "domains": [
+        "planetary",
+        "earth"
+      ],
+      "kind": "operations",
+      "description": "Gezegen ve Dünya gözlem görevlerinde operasyon, mühendislik ve bilimsel veri hizmetleri sağlar.",
+      "dataTypes": [
+        "görev operasyonu",
+        "gezegen",
+        "Dünya",
+        "mühendislik"
+      ],
+      "url": "https://www.jpl.nasa.gov/",
+      "sourceIds": [
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "gsfc",
+      "name": "Goddard Space Flight Center",
+      "acronym": "GSFC",
+      "operator": "NASA",
+      "location": "Greenbelt, Maryland, ABD",
+      "domains": [
+        "astrophysics",
+        "heliophysics",
+        "planetary",
+        "earth"
+      ],
+      "kind": "operations",
+      "description": "Birçok NASA bilim görevinin geliştirme, operasyon ve veri merkezi faaliyetlerinin merkezidir.",
+      "dataTypes": [
+        "görev",
+        "operasyon",
+        "arşiv",
+        "mühendislik"
+      ],
+      "url": "https://www.nasa.gov/centers/goddard/",
+      "sourceIds": [
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "jsc",
+      "name": "Johnson Space Center",
+      "acronym": "JSC",
+      "operator": "NASA",
+      "location": "Houston, Texas, ABD",
+      "domains": [
+        "biological",
+        "planetary"
+      ],
+      "kind": "operations",
+      "description": "İnsan uzay uçuşu, yaşam bilimi ve astromateryal koleksiyonlarıyla ilgili operasyonları yürütür.",
+      "dataTypes": [
+        "insan uzay uçuşu",
+        "yaşam bilimi",
+        "astromateryal"
+      ],
+      "url": "https://www.nasa.gov/centers/johnson/",
+      "sourceIds": [
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "ames",
+      "name": "Ames Research Center",
+      "acronym": "ARC",
+      "operator": "NASA",
+      "location": "Moffett Field, California, ABD",
+      "domains": [
+        "biological",
+        "planetary",
+        "earth"
+      ],
+      "kind": "operations",
+      "description": "OSDR, AHED ve küçük uydu/astrobioloji araştırmaları dahil çok alanlı bilim işletir.",
+      "dataTypes": [
+        "OSDR",
+        "AHED",
+        "CubeSat",
+        "astrobioloji"
+      ],
+      "url": "https://www.nasa.gov/centers/ames/",
+      "sourceIds": [
+        "nasa-data-subject",
+        "osdr"
+      ]
+    }
+  ],
+  "missions": [
+    {
+      "id": "hubble",
+      "name": "Hubble Uzay Teleskobu",
+      "domains": [
+        "astrophysics"
+      ],
+      "status": "active",
+      "period": "1990–günümüz",
+      "summary": "Optik, morötesi ve yakın-kızılötesi evreni gözlemleyen uzay gözlemevidir.",
+      "url": "https://science.nasa.gov/mission/hubble-space-telescope/",
+      "centerIds": [
+        "mast",
+        "heasarc",
+        "ned",
+        "simbad"
+      ],
+      "agency": "NASA",
+      "partner": "ESA",
+      "destination": "Dünya yörüngesi",
+      "instruments": [
+        "ACS",
+        "WFC3",
+        "COS",
+        "STIS"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "heasarc-missions",
+        "open-data-api"
+      ],
+      "media": [
+        {
+          "id": "hubble-orbit",
+          "kind": "image",
+          "title": "Hubble yörüngede (NASA Science)",
+          "src": "data/nasa/media/hubble.jpg",
+          "thumbnailSrc": "data/nasa/media/hubble-thumb.jpg",
+          "sourceUrl": "https://science.nasa.gov/mission/hubble/overview/about-hubble/",
+          "originalUrl": "https://science.nasa.gov/wp-content/uploads/2023/04/28045752710-6a9cca2c72-k-jpg.webp",
+          "credit": "NASA",
+          "license": "NASA source; see NASA media use guidelines",
+          "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+          "local": true,
+          "description": "Hubble Space Telescope’ın Dünya yörüngesinden görüntülenmesi; NASA Science About Hubble sayfasındaki görselin yerel JPEG kopyası.",
+          "width": 2048,
+          "height": 1361,
+          "bytes": 170080,
+          "sha256": "9781d53a0040880116f3d26b3926e985ead6f6fe17ea028a8d4ac87f30517aae",
+          "processing": "Yerel JPEG kopya ve 632×420 thumbnail; kaynak sayfadaki özgün görsel WebP formatındadır."
+        }
+      ]
+    },
+    {
+      "id": "webb",
+      "name": "James Webb Uzay Teleskobu",
+      "domains": [
+        "astrophysics"
+      ],
+      "status": "active",
+      "period": "2021–günümüz",
+      "summary": "Kızılötesi evreni gözlemleyen büyük uzay gözlemevidir.",
+      "url": "https://science.nasa.gov/mission/webb/",
+      "centerIds": [
+        "mast",
+        "irsa",
+        "heasarc"
+      ],
+      "agency": "NASA",
+      "partner": "ESA / CSA",
+      "destination": "L2 Lagrange noktası",
+      "instruments": [
+        "NIRCam",
+        "NIRSpec",
+        "MIRI",
+        "FGS"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "astrophysics-data"
+      ],
+      "media": [
+        {
+          "id": "webb-observatory",
+          "kind": "image",
+          "title": "Webb gözlemevi alt sistemleri (NASA)",
+          "src": "data/nasa/media/webb.jpg",
+          "thumbnailSrc": "data/nasa/media/webb-thumb.jpg",
+          "sourceUrl": "https://science.nasa.gov/mission/webb/about-overview/",
+          "originalUrl": "https://science.nasa.gov/wp-content/uploads/2023/06/webb-observatory-jpeg.webp",
+          "credit": "NASA",
+          "license": "NASA source; see NASA media use guidelines",
+          "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+          "local": true,
+          "description": "NASA Science Webb Overview sayfasındaki etiketli gözlemevi alt sistemleri şemasının yerel JPEG kopyası.",
+          "width": 2000,
+          "height": 1333,
+          "bytes": 285629,
+          "sha256": "95e7cc056b4c363668eb59a0737f6c366aa28ca33d64f40c0429f6ca81d107b9",
+          "processing": "Yerel JPEG kopya ve 630×420 thumbnail; kaynak sayfadaki özgün görsel WebP formatındadır."
+        }
+      ]
+    },
+    {
+      "id": "roman",
+      "name": "Nancy Grace Roman Space Telescope",
+      "domains": [
+        "astrophysics"
+      ],
+      "status": "planned",
+      "period": "2027–",
+      "summary": "Geniş alan kızılötesi gözlemlerle karanlık enerji ve ötegezegenleri araştıracaktır.",
+      "url": "https://roman.gsfc.nasa.gov/",
+      "centerIds": [
+        "mast",
+        "gsfc"
+      ],
+      "agency": "NASA",
+      "destination": "L2 Lagrange noktası",
+      "instruments": [
+        "Wide Field Instrument",
+        "Coronagraph"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "chandra",
+      "name": "Chandra X-ray Observatory",
+      "domains": [
+        "astrophysics"
+      ],
+      "status": "active",
+      "period": "1999–günümüz",
+      "summary": "Yüksek enerjili X-ışını kaynaklarını inceleyen gözlemevidir.",
+      "url": "https://science.nasa.gov/mission/chandra/",
+      "centerIds": [
+        "heasarc",
+        "jpl"
+      ],
+      "agency": "NASA",
+      "partner": "SAO / Harvard",
+      "instruments": [
+        "ACIS",
+        "HRC",
+        "HETG",
+        "LETG"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "heasarc-missions"
+      ]
+    },
+    {
+      "id": "fermi",
+      "name": "Fermi Gamma-ray Space Telescope",
+      "domains": [
+        "astrophysics"
+      ],
+      "status": "active",
+      "period": "2008–günümüz",
+      "summary": "Yüksek enerjili gamma ışını evrenini inceler.",
+      "url": "https://science.nasa.gov/mission/fermi/",
+      "centerIds": [
+        "heasarc",
+        "gsfc"
+      ],
+      "agency": "NASA",
+      "partner": "DOE",
+      "instruments": [
+        "LAT",
+        "GBM"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "heasarc-missions"
+      ]
+    },
+    {
+      "id": "swift",
+      "name": "Neil Gehrels Swift Observatory",
+      "domains": [
+        "astrophysics"
+      ],
+      "status": "unknown",
+      "period": "2004–",
+      "summary": "Kısa gama ışını patlamalarını ve geçici yüksek enerjili olayları izler.",
+      "url": "https://science.nasa.gov/mission/swift/",
+      "centerIds": [
+        "heasarc",
+        "gsfc"
+      ],
+      "agency": "NASA",
+      "partner": "ASI / INAF",
+      "instruments": [
+        "BAT",
+        "XRT",
+        "UVOT"
+      ],
+      "statusNote": "İşletme durumu canlı olarak doğrulanmadı; resmî arşiv sayfasındaki tarih bilgileriyle birlikte değerlendirin.",
+      "sourceIds": [
+        "science-missions",
+        "heasarc-missions"
+      ]
+    },
+    {
+      "id": "tess",
+      "name": "Transiting Exoplanet Survey Satellite",
+      "domains": [
+        "astrophysics"
+      ],
+      "status": "active",
+      "period": "2018–günümüz",
+      "summary": "Parlak yakın yıldızların çevresindeki ötegezegenleri arar.",
+      "url": "https://science.nasa.gov/mission/tess/",
+      "centerIds": [
+        "nea",
+        "mast",
+        "gsfc"
+      ],
+      "agency": "NASA",
+      "destination": "Dünya yörüngesi",
+      "sourceIds": [
+        "science-missions",
+        "astrophysics-data"
+      ]
+    },
+    {
+      "id": "kepler",
+      "name": "Kepler Uzay Teleskobu",
+      "domains": [
+        "astrophysics"
+      ],
+      "status": "past",
+      "period": "2009–2018",
+      "summary": "Ötegezegen adayları için transit ışık eğrilerini topladı.",
+      "url": "https://science.nasa.gov/mission/kepler/",
+      "centerIds": [
+        "nea",
+        "mast"
+      ],
+      "agency": "NASA",
+      "destination": "Dünya yörüngesi",
+      "sourceIds": [
+        "science-missions",
+        "astrophysics-data"
+      ]
+    },
+    {
+      "id": "planck",
+      "name": "Planck",
+      "domains": [
+        "astrophysics"
+      ],
+      "status": "past",
+      "period": "2009–2013",
+      "summary": "Kozmik mikrodalga arka planını ölçen Avrupa Uzay Ajansı öncülüğündeki görevdir.",
+      "url": "https://www.cosmos.esa.int/web/planck",
+      "centerIds": [
+        "lambda",
+        "heasarc"
+      ],
+      "agency": "ESA",
+      "partner": "NASA",
+      "destination": "L2 Lagrange noktası",
+      "sourceIds": [
+        "science-missions",
+        "nasa-a-z"
+      ]
+    },
+    {
+      "id": "wmap",
+      "name": "Wilkinson Microwave Anisotropy Probe",
+      "domains": [
+        "astrophysics"
+      ],
+      "status": "past",
+      "period": "2001–2010",
+      "summary": "Kozmik mikrodalga arka planının sıcaklık anisotropisini ölçtü.",
+      "url": "https://map.gsfc.nasa.gov/",
+      "centerIds": [
+        "lambda"
+      ],
+      "agency": "NASA",
+      "partner": "Princeton University",
+      "destination": "L2 Lagrange noktası",
+      "aliases": [
+        "WMAP"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "nasa-a-z"
+      ]
+    },
+    {
+      "id": "parker-solar-probe",
+      "name": "Parker Solar Probe",
+      "domains": [
+        "heliophysics"
+      ],
+      "status": "active",
+      "period": "2018–günümüz",
+      "summary": "Güneş’in dış koronasını yakından inceleyen uzay aracı.",
+      "url": "https://science.nasa.gov/mission/parker-solar-probe/",
+      "centerIds": [
+        "spdf",
+        "sdac",
+        "gsfc"
+      ],
+      "agency": "NASA",
+      "partner": "APL",
+      "destination": "Güneş koronas",
+      "instruments": [
+        "FIELDS",
+        "SWEAP",
+        "WISPR"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "solar-orbiter",
+      "name": "Solar Orbiter",
+      "domains": [
+        "heliophysics"
+      ],
+      "status": "active",
+      "period": "2020–günümüz",
+      "summary": "Yüksek enlemlerden Güneş’i izleyen Avrupa–NASA ortak görevidir.",
+      "url": "https://science.nasa.gov/mission/solar-orbiter/",
+      "centerIds": [
+        "spdf",
+        "sdac"
+      ],
+      "agency": "ESA",
+      "partner": "NASA",
+      "destination": "Güneş",
+      "instruments": [
+        "EPD",
+        "MAG",
+        "SWA",
+        "PHI"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "nasa-a-z"
+      ]
+    },
+    {
+      "id": "sdo",
+      "name": "Solar Dynamics Observatory",
+      "domains": [
+        "heliophysics"
+      ],
+      "status": "active",
+      "period": "2010–günümüz",
+      "summary": "Güneş’in atmosferini ve manyetik alanını yüksek çözünürlükte izler.",
+      "url": "https://sdo.gsfc.nasa.gov/",
+      "centerIds": [
+        "sdac",
+        "spdf",
+        "gsfc"
+      ],
+      "agency": "NASA",
+      "destination": "Güneş",
+      "instruments": [
+        "AIA",
+        "HMI",
+        "EVE"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "hinode",
+      "name": "Hinode (Solar-B)",
+      "domains": [
+        "heliophysics"
+      ],
+      "status": "active",
+      "period": "2006–günümüz",
+      "summary": "Japonya öncülüğündeki Güneş gözlem görevidir.",
+      "url": "https://science.nasa.gov/mission/hinode/",
+      "centerIds": [
+        "sdac",
+        "spdf"
+      ],
+      "agency": "JAXA",
+      "partner": "NASA / ESA / UK",
+      "destination": "Güneş",
+      "instruments": [
+        "SOT",
+        "XRT",
+        "EIS"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "nasa-a-z"
+      ]
+    },
+    {
+      "id": "mms",
+      "name": "Magnetospheric Multiscale Mission",
+      "domains": [
+        "heliophysics"
+      ],
+      "status": "active",
+      "period": "2015–günümüz",
+      "summary": "Manyetik yeniden bağlanma süreçlerini dört uzay aracıyla yüksek çözünürlükte inceleyen görevdir.",
+      "url": "https://science.nasa.gov/mission/mms/",
+      "centerIds": [
+        "spdf",
+        "cdaweb"
+      ],
+      "agency": "NASA",
+      "destination": "Dünya manyetosferi",
+      "instruments": [
+        "FGM",
+        "HPP",
+        "EDI",
+        "ASPOC"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "themis",
+      "name": "THEMIS / THEMIS-ARTEMIS",
+      "domains": [
+        "heliophysics"
+      ],
+      "status": "archive",
+      "period": "2007–",
+      "summary": "Manyetosfer, aurora ve uzay havası olaylarını çok uzay aracıyla inceler.",
+      "url": "https://science.nasa.gov/mission/themis/",
+      "centerIds": [
+        "spdf",
+        "cdaweb"
+      ],
+      "agency": "NASA",
+      "destination": "Dünya manyetosferi",
+      "aliases": [
+        "THEMIS",
+        "ARTEMIS"
+      ],
+      "statusNote": "Bazı alt uzay araçlarının işletme durumları farklıdır; arşiv kaydı olarak gösterilir.",
+      "sourceIds": [
+        "science-missions",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "ibex",
+      "name": "Interstellar Boundary Explorer",
+      "domains": [
+        "heliophysics"
+      ],
+      "status": "active",
+      "period": "2008–günümüz",
+      "summary": "Heliosferin yerel yıldızlararası ortamla etkileşimini nötr atom haritalarıyla inceler.",
+      "url": "https://science.nasa.gov/mission/ibex/",
+      "centerIds": [
+        "spdf"
+      ],
+      "agency": "NASA",
+      "partner": "Southwest Research Institute",
+      "destination": "Heliosfer sınırı",
+      "sourceIds": [
+        "science-missions",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "imap",
+      "name": "Interstellar Mapping and Acceleration Probe",
+      "domains": [
+        "heliophysics"
+      ],
+      "status": "active",
+      "period": "2025–günümüz",
+      "summary": "Yıldızlararası uzaydan gelen nötr parçacıkları ve güneş rüzgârını haritalar.",
+      "url": "https://science.nasa.gov/mission/imap/",
+      "centerIds": [
+        "spdf",
+        "gsfc"
+      ],
+      "agency": "NASA",
+      "destination": "Heliosfer sınırı",
+      "sourceIds": [
+        "science-missions",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "tracers",
+      "name": "Tandem Reconnection and Cusp Electrodynamics Reconnaissance Satellites",
+      "domains": [
+        "heliophysics"
+      ],
+      "status": "active",
+      "period": "2025–günümüz",
+      "summary": "Kutup altındaki manyetik yeniden bağlanma ve iyonosfer elektrodinamiğini araştırır.",
+      "url": "https://science.nasa.gov/mission/tracers/",
+      "centerIds": [
+        "spdf",
+        "cdaweb"
+      ],
+      "agency": "NASA",
+      "destination": "Dünya manyetosferi",
+      "sourceIds": [
+        "science-missions",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "punch",
+      "name": "Polarimeter to Unify the Corona and Heliosphere",
+      "domains": [
+        "heliophysics"
+      ],
+      "status": "active",
+      "period": "2025–günümüz",
+      "summary": "Güneş koronasını ve güneş rüzgârını polarimetreyle haritalayan dört küçük uydu görevidir.",
+      "url": "https://science.nasa.gov/mission/punch/",
+      "centerIds": [
+        "sdac",
+        "spdf"
+      ],
+      "agency": "NASA",
+      "destination": "Güneş ve heliosfer",
+      "sourceIds": [
+        "science-missions",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "carruthers",
+      "name": "Carruthers Geocorona Observatory",
+      "domains": [
+        "heliophysics"
+      ],
+      "status": "active",
+      "period": "2025–günümüz",
+      "summary": "Dünya’nın dış atmosferindeki hidrojen koronasını morötesi ışıkla inceleyen görevdir.",
+      "url": "https://science.nasa.gov/mission/carruthers-geocorona-observatory/",
+      "centerIds": [
+        "sdac",
+        "spdf"
+      ],
+      "agency": "NASA",
+      "destination": "Dünya ekzatosferi",
+      "sourceIds": [
+        "science-missions",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "ace",
+      "name": "Advanced Composition Explorer",
+      "domains": [
+        "heliophysics"
+      ],
+      "status": "active",
+      "period": "1997–günümüz",
+      "summary": "Güneş rüzgârı ve yıldızlararası parçacıkların bileşimini ölçer.",
+      "url": "https://science.nasa.gov/mission/ace/",
+      "centerIds": [
+        "spdf",
+        "cdaweb"
+      ],
+      "agency": "NASA",
+      "partner": "Caltech",
+      "destination": "Güneş rüzgârı",
+      "sourceIds": [
+        "science-missions",
+        "heasarc-missions"
+      ]
+    },
+    {
+      "id": "wind",
+      "name": "Wind",
+      "domains": [
+        "heliophysics"
+      ],
+      "status": "active",
+      "period": "1994–günümüz",
+      "summary": "Güneş rüzgârı ve manyetosferik plazma süreçlerini uzun süredir izleyen görevdir.",
+      "url": "https://science.nasa.gov/mission/wind/",
+      "centerIds": [
+        "spdf",
+        "cdaweb"
+      ],
+      "agency": "NASA",
+      "destination": "Dünya manyetosferi",
+      "sourceIds": [
+        "science-missions",
+        "heasarc-missions"
+      ]
+    },
+    {
+      "id": "voyager-1",
+      "name": "Voyager 1",
+      "domains": [
+        "heliophysics",
+        "planetary"
+      ],
+      "status": "active",
+      "period": "1977–günümüz",
+      "summary": "Güneş Sistemi sınırını aşan ve yıldızlararası ortamı ölçen görevdir.",
+      "url": "https://science.nasa.gov/mission/voyager/",
+      "centerIds": [
+        "spdf",
+        "pds",
+        "jpl"
+      ],
+      "agency": "NASA",
+      "partner": "JPL / Caltech",
+      "destination": "Yıldızlararası ortam",
+      "sourceIds": [
+        "science-missions",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "soho",
+      "name": "Solar and Heliospheric Observatory",
+      "domains": [
+        "heliophysics"
+      ],
+      "status": "active",
+      "period": "1995–günümüz",
+      "summary": "ESA–NASA ortak Güneş ve heliosfer gözlemevidir.",
+      "url": "https://science.nasa.gov/mission/soho/",
+      "centerIds": [
+        "sdac",
+        "spdf"
+      ],
+      "agency": "ESA",
+      "partner": "NASA",
+      "destination": "Güneş",
+      "sourceIds": [
+        "science-missions",
+        "nasa-a-z"
+      ]
+    },
+    {
+      "id": "perseverance",
+      "name": "Perseverance",
+      "domains": [
+        "planetary"
+      ],
+      "status": "active",
+      "period": "2021–günümüz",
+      "summary": "Mars yüzeyinde jeolojik örnekler toplar ve yaşam izlerini araştırır.",
+      "url": "https://science.nasa.gov/mission/mars-2020-perseverance/",
+      "centerIds": [
+        "pds-img",
+        "pds-geo",
+        "naif",
+        "jpl"
+      ],
+      "agency": "NASA",
+      "destination": "Mars",
+      "instruments": [
+        "Mastcam-Z",
+        "SuperCam",
+        "PIXL",
+        "SHERLOC"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "pds",
+        "nssdc"
+      ],
+      "media": [
+        {
+          "id": "perseverance-selfie",
+          "kind": "image",
+          "title": "Perseverance self portresi ve örnek tüpleri (PIA25735)",
+          "src": "data/nasa/media/perseverance.jpg",
+          "thumbnailSrc": "data/nasa/media/perseverance-thumb.jpg",
+          "sourceUrl": "https://science.nasa.gov/photojournal/annotated-version-of-perseverance-selfie-with-sample-tubes/",
+          "originalUrl": "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia25/pia25735/PIA25735.jpg",
+          "credit": "NASA/JPL-Caltech/MSSS",
+          "license": "NASA source; see NASA media use guidelines",
+          "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+          "local": true,
+          "description": "Three Forks sample depot’taki dokuz örnek tüpünün işaretli Perseverance selfie’si; NASA PIA25735’in yerel 1024×957 rendition’ı.",
+          "width": 1024,
+          "height": 957,
+          "bytes": 174265,
+          "sha256": "f37562dfeee8aa34607aa26d85f707a221d733c8e7674babc758c0ee7e6d3e58",
+          "processing": "Yerel 1024×957 JPEG rendition ve 449×420 thumbnail; özgün PIA25735 JPEG bağlantısı provenance olarak korunur."
+        },
+        {
+          "id": "perseverance-dust-devil-pia26528",
+          "kind": "video",
+          "title": "Perseverance — toz şeytanları (PIA26528)",
+          "src": "data/nasa/media/perseverance-dust-devil-pia26528.mp4",
+          "posterSrc": "data/nasa/media/perseverance-dust-devil-pia26528-poster.jpg",
+          "sources": [
+            {
+              "src": "data/nasa/media/perseverance-dust-devil-pia26528.mp4",
+              "type": "video/mp4"
+            },
+            {
+              "src": "data/nasa/media/perseverance-dust-devil-pia26528.webm",
+              "type": "video/webm"
+            }
+          ],
+          "sourceUrl": "https://science.nasa.gov/photojournal/perserverance-captures-crater-rim-dust-devil-eating-its-own/",
+          "originalUrl": "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia26/pia26528/PIA26528.gif",
+          "mirrorUrl": "https://commons.wikimedia.org/wiki/File:PIA26528-Mars-PerseveranceRover-DustDevil-Animation-20250125.gif",
+          "credit": "NASA/JPL-Caltech/SSI",
+          "license": "NASA source; see source page and NASA media use guidelines",
+          "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+          "local": true,
+          "description": "Perseverance’ın 25 Ocak 2025’te Jezero krateri kenarında kaydettiği 21 kare; NASA PIA26528 animasyonundan yerel MP4/WebM türevleri.",
+          "width": 1280,
+          "height": 240,
+          "durationSeconds": 3.17,
+          "bytes": 1425436,
+          "sha256": "c6fe6790f2f12dc2542e5f6e3282b711b12cae88b4a546f9a8207f9301964107",
+          "sourceBytes": 6118867,
+          "sourceSha256": "c7ad07adff374605ef7cf87f2583f784368359a9fe84678a3487fbc01fc32272",
+          "processing": "PIA26528 olarak etiketlenmiş Wikimedia Commons kopyasının 21 çerçevesi 30 fps H.264 MP4 ve VP9 WebM olarak yerel işlendi; poster ilk kareden üretildi. Resmî sayfadaki 21 kare ve 1280×240 metadata ile eşleştirildi; resmî NASA binary’siyle byte-level karşılaştırma yapılamadı."
+        }
+      ]
+    },
+    {
+      "id": "curiosity",
+      "name": "Curiosity",
+      "domains": [
+        "planetary"
+      ],
+      "status": "active",
+      "period": "2012–günümüz",
+      "summary": "Gale kraterinde Mars’ın jeolojisini ve geçmiş yaşanabilirliğini inceler.",
+      "url": "https://science.nasa.gov/mission/msl/",
+      "centerIds": [
+        "pds-img",
+        "pds-geo",
+        "naif",
+        "jpl"
+      ],
+      "agency": "NASA",
+      "destination": "Mars",
+      "instruments": [
+        "Mastcam",
+        "ChemCam",
+        "SAM"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "pds",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "insight",
+      "name": "InSight",
+      "domains": [
+        "planetary"
+      ],
+      "status": "past",
+      "period": "2018–2022",
+      "summary": "Mars’ın iç yapısını sismik ve ısı akısı ölçümleriyle inceledi.",
+      "url": "https://science.nasa.gov/mission/insight/",
+      "centerIds": [
+        "pds-geo",
+        "naif",
+        "jpl"
+      ],
+      "agency": "NASA",
+      "partner": "DLR",
+      "destination": "Mars",
+      "sourceIds": [
+        "science-missions",
+        "pds",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "lucy",
+      "name": "Lucy",
+      "domains": [
+        "planetary"
+      ],
+      "status": "active",
+      "period": "2021–günümüz",
+      "summary": "Jüpiter’in Trojan asteroitlerini ziyaret edecek görevdir.",
+      "url": "https://science.nasa.gov/mission/lucy/",
+      "centerIds": [
+        "pds-sbn",
+        "naif"
+      ],
+      "agency": "NASA",
+      "partner": "Southwest Research Institute",
+      "destination": "Trojan asteroitleri",
+      "sourceIds": [
+        "science-missions",
+        "pds",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "psyche",
+      "name": "Psyche",
+      "domains": [
+        "planetary"
+      ],
+      "status": "active",
+      "period": "2023–günümüz",
+      "summary": "Metalik asteroit 16 Psyche’yi inceleyen görevdir.",
+      "url": "https://science.nasa.gov/mission/psyche/",
+      "centerIds": [
+        "pds-sbn",
+        "naif",
+        "jpl"
+      ],
+      "agency": "NASA",
+      "destination": "16 Psyche",
+      "sourceIds": [
+        "science-missions",
+        "pds",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "europa-clipper",
+      "name": "Europa Clipper",
+      "domains": [
+        "planetary"
+      ],
+      "status": "active",
+      "period": "2024–günümüz",
+      "summary": "Jüpiter’in uydusu Europa’nın okyanus ve yaşanabilirliğini araştıracaktır.",
+      "url": "https://science.nasa.gov/mission/europa-clipper/",
+      "centerIds": [
+        "pds-img",
+        "pds-geo",
+        "naif",
+        "jpl"
+      ],
+      "agency": "NASA",
+      "destination": "Europa / Jüpiter sistemi",
+      "sourceIds": [
+        "science-missions",
+        "pds",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "dragonfly",
+      "name": "Dragonfly",
+      "domains": [
+        "planetary"
+      ],
+      "status": "planned",
+      "period": "2027–",
+      "summary": "Satürn’ün uydusu Titan’da uçan bir laboratuvarla organik kimyayı inceleyecektir.",
+      "url": "https://science.nasa.gov/mission/dragonfly/",
+      "centerIds": [
+        "pds-img",
+        "pds-geo",
+        "naif"
+      ],
+      "agency": "NASA",
+      "destination": "Titan / Satürn",
+      "sourceIds": [
+        "science-missions",
+        "pds",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "cassini",
+      "name": "Cassini–Huygens",
+      "domains": [
+        "planetary"
+      ],
+      "status": "past",
+      "period": "1997–2017",
+      "summary": "Satürn sistemi, halkalar ve uydular hakkında kapsamlı veriler topladı.",
+      "url": "https://science.nasa.gov/mission/cassini/",
+      "centerIds": [
+        "pds-rms",
+        "pds-atm",
+        "naif"
+      ],
+      "agency": "NASA",
+      "partner": "ESA / ASI",
+      "destination": "Satürn sistemi",
+      "sourceIds": [
+        "science-missions",
+        "pds",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "new-horizons",
+      "name": "New Horizons",
+      "domains": [
+        "planetary"
+      ],
+      "status": "active",
+      "period": "2006–günümüz",
+      "summary": "Pluto ve Kuiper Kuşağı cisimlerini inceleyen görevdir.",
+      "url": "https://science.nasa.gov/mission/new-horizons/",
+      "centerIds": [
+        "pds-geo",
+        "pds-sbn",
+        "naif"
+      ],
+      "agency": "NASA",
+      "partner": "APL",
+      "destination": "Pluto ve Kuiper Kuşağı",
+      "sourceIds": [
+        "science-missions",
+        "pds",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "osiris-rex",
+      "name": "OSIRIS-REx",
+      "domains": [
+        "planetary"
+      ],
+      "status": "past",
+      "period": "2016–2023",
+      "summary": "Bennu asteroitinden örnek toplayıp Dünya’ya geri getirdi.",
+      "url": "https://science.nasa.gov/mission/osiris-rex/",
+      "centerIds": [
+        "pds-sbn",
+        "naif",
+        "astromat"
+      ],
+      "agency": "NASA",
+      "destination": "Bennu",
+      "statusNote": "Birincil görev dönemi; uzatılmış OSIRIS-APEX görevi ayrıdır.",
+      "sourceIds": [
+        "science-missions",
+        "pds",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "hayabusa2",
+      "name": "Hayabusa2",
+      "domains": [
+        "planetary"
+      ],
+      "status": "past",
+      "period": "2014–2020",
+      "summary": "Ryugu asteroitinden örnek toplayan Japonya öncülüğündeki görevdir.",
+      "url": "https://www.jaxa.jp/projects/sat/hayabusa2/",
+      "centerIds": [
+        "pds-sbn",
+        "astromat"
+      ],
+      "agency": "JAXA",
+      "partner": "NASA",
+      "destination": "Ryugu",
+      "sourceIds": [
+        "science-missions",
+        "nasa-a-z"
+      ]
+    },
+    {
+      "id": "dart",
+      "name": "Double Asteroid Redirection Test",
+      "domains": [
+        "planetary"
+      ],
+      "status": "past",
+      "period": "2021–2022",
+      "summary": "Dimorphos’un yörüngesini değiştirerek kinetik etki tekniğini test etti.",
+      "url": "https://science.nasa.gov/mission/dart/",
+      "centerIds": [
+        "pds-img",
+        "pds-sbn",
+        "naif"
+      ],
+      "agency": "NASA",
+      "destination": "Didymos / Dimorphos",
+      "aliases": [
+        "DART"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "pds",
+        "nssdc"
+      ]
+    },
+    {
+      "id": "terra",
+      "name": "Terra",
+      "domains": [
+        "earth"
+      ],
+      "status": "unknown",
+      "period": "1999–",
+      "summary": "Dünya’nın kara, okyanus, atmosfer ve enerji bütçesini izleyen çok enstrümanlı platformdur.",
+      "url": "https://science.nasa.gov/mission/terra/",
+      "centerIds": [
+        "eosdis",
+        "lpdaac",
+        "gesdisc",
+        "laads",
+        "gsfc"
+      ],
+      "agency": "NASA",
+      "destination": "Dünya yörüngesi",
+      "instruments": [
+        "MODIS",
+        "MOPITT",
+        "CERES",
+        "MISR",
+        "ASTER"
+      ],
+      "statusNote": "Güncel işletme durumu resmî EOSDIS duyurularından ayrıca doğrulanmalıdır; snapshot bunu gerçek zamanlı bildirmez.",
+      "sourceIds": [
+        "science-missions",
+        "eosdis"
+      ],
+      "media": [
+        {
+          "id": "terra-instruments",
+          "kind": "image",
+          "title": "Terra uydusu ve beş enstrümanı",
+          "src": "data/nasa/media/terra.jpg",
+          "thumbnailSrc": "data/nasa/media/terra-thumb.jpg",
+          "sourceUrl": "https://www.earthdata.nasa.gov/news/feature-articles/terra-five-instruments-one-monumental-data-record",
+          "originalUrl": "https://earthdata.nasa.gov/s3fs-public/imported/terra_instruments.jpg",
+          "credit": "NASA image / NASA Earthdata",
+          "license": "NASA source; see NASA media use guidelines",
+          "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+          "local": true,
+          "description": "NASA Earthdata Terra makalesindeki beş enstrümanın yerlerini gösteren uydu şemasının yerel JPEG kopyası.",
+          "width": 500,
+          "height": 375,
+          "bytes": 28216,
+          "sha256": "e5d7e9b3da565ab9c4a1b491b04ccd3cc78a7cf44170dce4c8ad941b15e71375",
+          "processing": "Yerel 500×375 JPEG kopya ve thumbnail; Earthdata sayfasındaki terra_instruments.jpg görselinin yerel kopyası."
+        }
+      ]
+    },
+    {
+      "id": "aqua",
+      "name": "Aqua",
+      "domains": [
+        "earth"
+      ],
+      "status": "active",
+      "period": "2002–günümüz",
+      "summary": "Su döngüsü, okyanus, atmosfer ve kara yüzeyi süreçlerini izler.",
+      "url": "https://science.nasa.gov/mission/aqua/",
+      "centerIds": [
+        "eosdis",
+        "gesdisc",
+        "obdaac",
+        "podaac"
+      ],
+      "agency": "NASA",
+      "destination": "Dünya yörüngesi",
+      "instruments": [
+        "MODIS",
+        "AIRS",
+        "CERES"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "eosdis"
+      ]
+    },
+    {
+      "id": "aura",
+      "name": "Aura",
+      "domains": [
+        "earth"
+      ],
+      "status": "active",
+      "period": "2004–günümüz",
+      "summary": "Atmosferin kimyasal bileşimini ve ozon tabakasını izler.",
+      "url": "https://science.nasa.gov/mission/aura/",
+      "centerIds": [
+        "eosdis",
+        "gesdisc",
+        "laads"
+      ],
+      "agency": "NASA",
+      "destination": "Dünya yörüngesi",
+      "instruments": [
+        "HIRDLS",
+        "MLS",
+        "OMI",
+        "TES"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "eosdis"
+      ]
+    },
+    {
+      "id": "icesat-2",
+      "name": "ICESat-2",
+      "domains": [
+        "earth"
+      ],
+      "status": "active",
+      "period": "2018–günümüz",
+      "summary": "Buz, orman ve kara yüzeyinin yükseklik değişimlerini lazer altimetriyle ölçer.",
+      "url": "https://science.nasa.gov/mission/icesat-2/",
+      "centerIds": [
+        "nsidc",
+        "lpdaac",
+        "gsfc"
+      ],
+      "agency": "NASA",
+      "destination": "Dünya yörüngesi",
+      "instruments": [
+        "ATLAS"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "eosdis"
+      ]
+    },
+    {
+      "id": "grace-fo",
+      "name": "GRACE Follow-On",
+      "domains": [
+        "earth"
+      ],
+      "status": "active",
+      "period": "2018–günümüz",
+      "summary": "Dünya’nın yerçekimi alanındaki değişimleri iki uyduyla ölçer.",
+      "url": "https://science.nasa.gov/mission/grace-fo/",
+      "centerIds": [
+        "podaac",
+        "jpl"
+      ],
+      "agency": "NASA",
+      "partner": "GFZ / Alman Havacılık ve Uzay Merkezi",
+      "destination": "Dünya yörüngesi",
+      "aliases": [
+        "GRACE-FO"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "eosdis"
+      ]
+    },
+    {
+      "id": "gpm",
+      "name": "Global Precipitation Measurement",
+      "domains": [
+        "earth"
+      ],
+      "status": "active",
+      "period": "2014–günümüz",
+      "summary": "Küresel yağış ölçümlerini birleştiren çok ajanslı görevdir.",
+      "url": "https://science.nasa.gov/mission/gpm/",
+      "centerIds": [
+        "gesdisc",
+        "ghrc"
+      ],
+      "agency": "NASA",
+      "partner": "JAXA",
+      "destination": "Dünya yörüngesi",
+      "aliases": [
+        "GPM"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "eosdis"
+      ]
+    },
+    {
+      "id": "smap",
+      "name": "SMAP",
+      "domains": [
+        "earth"
+      ],
+      "status": "active",
+      "period": "2015–günümüz",
+      "summary": "Toprak nemi ve donmuş zemin durumunu mikrodalga ile ölçer.",
+      "url": "https://science.nasa.gov/mission/smap/",
+      "centerIds": [
+        "nsidc",
+        "ornl"
+      ],
+      "agency": "NASA",
+      "destination": "Dünya yörüngesi",
+      "instruments": [
+        "radiometer",
+        "radar"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "eosdis"
+      ]
+    },
+    {
+      "id": "pace",
+      "name": "PACE / OCI",
+      "domains": [
+        "earth"
+      ],
+      "status": "active",
+      "period": "2024–günümüz",
+      "summary": "Okyanus rengi, aerosol ve bulut özelliklerini hiperspektral ölçümlerle inceler.",
+      "url": "https://science.nasa.gov/mission/pace/",
+      "centerIds": [
+        "obdaac",
+        "oceancolor",
+        "gesdisc",
+        "laads"
+      ],
+      "agency": "NASA",
+      "destination": "Dünya yörüngesi",
+      "instruments": [
+        "OCI",
+        "SPEXone",
+        "HARP2"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "eosdis"
+      ]
+    },
+    {
+      "id": "tempo",
+      "name": "TEMPO",
+      "domains": [
+        "earth"
+      ],
+      "status": "active",
+      "period": "2023–günümüz",
+      "summary": "Kuzey Amerika üzerinde atmosfer kirliliğini saatlik çözünürlükte izler.",
+      "url": "https://science.nasa.gov/mission/tempo/",
+      "centerIds": [
+        "gesdisc",
+        "laads"
+      ],
+      "agency": "NASA",
+      "destination": "Jeostasyoner yörünge",
+      "sourceIds": [
+        "science-missions",
+        "eosdis"
+      ]
+    },
+    {
+      "id": "landsat-9",
+      "name": "Landsat 9",
+      "domains": [
+        "earth"
+      ],
+      "status": "active",
+      "period": "2021–günümüz",
+      "summary": "Kara yüzeyi ve su kaynakları için yüksek çözünürlüklü görüntü sağlar.",
+      "url": "https://science.nasa.gov/mission/landsat-9/",
+      "centerIds": [
+        "lpdaac",
+        "eosdis"
+      ],
+      "agency": "NASA",
+      "partner": "USGS",
+      "destination": "Dünya yörüngesi",
+      "sourceIds": [
+        "science-missions",
+        "eosdis"
+      ]
+    },
+    {
+      "id": "3d-tissue-chips",
+      "name": "3D Tissue Chips",
+      "domains": [
+        "biological"
+      ],
+      "status": "unknown",
+      "period": "2020–",
+      "summary": "Mikro yerçekiminde doku modelleriyle akut ve kronik maruziyetleri inceleyen araştırma görevidir.",
+      "url": "https://science.nasa.gov/mission/3d-tissue-chips/",
+      "centerIds": [
+        "osdr",
+        "lsda",
+        "jsc"
+      ],
+      "agency": "NASA",
+      "destination": "Uluslararası Uzay İstasyonu",
+      "statusNote": "Görev aşaması resmî görev sayfasından canlı doğrulanmadı.",
+      "sourceIds": [
+        "science-missions",
+        "osdr"
+      ]
+    },
+    {
+      "id": "advanced-plant-habitat",
+      "name": "Advanced Plant Habitat",
+      "domains": [
+        "biological"
+      ],
+      "status": "active",
+      "period": "2018–günümüz",
+      "summary": "Uluslararası Uzay İstasyonu’nda bitki bioscience araştırmalarını yürütür.",
+      "url": "https://science.nasa.gov/mission/advanced-plant-habitat/",
+      "centerIds": [
+        "osdr",
+        "lsda",
+        "jsc"
+      ],
+      "agency": "NASA",
+      "destination": "Uluslararası Uzay İstasyonu",
+      "aliases": [
+        "APH"
+      ],
+      "sourceIds": [
+        "science-missions",
+        "osdr"
+      ]
+    },
+    {
+      "id": "bio-expt-01",
+      "name": "BioExpt-01",
+      "domains": [
+        "biological"
+      ],
+      "status": "past",
+      "period": "2022",
+      "summary": "Artemis I sırasında yaşamın düşük Dünya yörüngesi dışındaki koşullara tepkisini araştıran biyolojik deneydir.",
+      "url": "https://science.nasa.gov/mission/bio-expt-01/",
+      "centerIds": [
+        "osdr",
+        "lsda",
+        "jsc"
+      ],
+      "agency": "NASA",
+      "destination": "Derin uzay / Artemis I",
+      "sourceIds": [
+        "science-missions",
+        "osdr"
+      ]
+    },
+    {
+      "id": "human-research-program",
+      "name": "Human Research Program",
+      "domains": [
+        "biological"
+      ],
+      "status": "active",
+      "period": "2000–günümüz",
+      "summary": "Uzay uçuşunun insan fizyolojisi, davranış ve sağlık üzerindeki etkilerini araştıran programdır.",
+      "url": "https://www.nasa.gov/hrp/",
+      "centerIds": [
+        "hrp",
+        "lsda",
+        "osdr",
+        "jsc"
+      ],
+      "agency": "NASA",
+      "destination": "Uzay uçuşu ortamı",
+      "aliases": [
+        "HRP"
+      ],
+      "sourceIds": [
+        "smd-vision",
+        "nasa-data-subject"
+      ]
+    },
+    {
+      "id": "space-biology-program",
+      "name": "NASA Space Biology Program",
+      "domains": [
+        "biological"
+      ],
+      "status": "active",
+      "period": "1960–günümüz",
+      "summary": "Canlı organizmaların uzay ortamına uyumunu inceleyen çok disiplinli programdır.",
+      "url": "https://www.nasa.gov/space-biology/",
+      "centerIds": [
+        "osdr",
+        "lsda",
+        "ames"
+      ],
+      "agency": "NASA",
+      "destination": "Uzay",
+      "sourceIds": [
+        "smd-vision",
+        "osdr"
+      ]
+    },
+    {
+      "id": "artemis-biology",
+      "name": "Artemis Life Sciences",
+      "domains": [
+        "biological"
+      ],
+      "status": "planned",
+      "period": "2026–",
+      "summary": "Ay görevlerinde insan sağlığı, radyasyon ve yaşam destek sistemleri üzerine araştırmalardır.",
+      "url": "https://www.nasa.gov/humans-in-space/artemis/",
+      "centerIds": [
+        "hrp",
+        "lsda",
+        "jsc"
+      ],
+      "agency": "NASA",
+      "destination": "Ay",
+      "sourceIds": [
+        "science-missions",
+        "nasa-a-z"
+      ]
+    }
+  ]
+}

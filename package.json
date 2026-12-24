@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build && node scripts/publish-static.mjs",
     "build:dist": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:nasa",
+    "test:nasa": "node --experimental-strip-types --test scripts/nasaCatalog.test.mjs scripts/nasaMedia.test.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.2.5",

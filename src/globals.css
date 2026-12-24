@@ -101,6 +101,20 @@ select {
   color: var(--color-ink);
 }
 
+/* Dark NASA workspace controls need to override the legacy light .field rule. */
+.nasa-field {
+  border-color: rgb(255 255 255 / 0.15);
+  background: rgb(255 255 255 / 0.08);
+  color: #e8f0f7;
+}
+.nasa-field::placeholder {
+  color: rgb(255 255 255 / 0.4);
+}
+.nasa-field option {
+  background: #122338;
+  color: #e8f0f7;
+}
+
 input[type="range"] {
   accent-color: var(--color-glow);
   width: 100%;

@@ -1,4 +1,51 @@
-# Harita veri ve lisans notları
+# Veri ve lisans notları
+
+## NASA Bilim offline snapshot’ı
+
+**NASA Bilim** penceresi, Harita’dan ayrı olarak beş NASA Science Mission Directorate alanında görev ve veri altyapısı keşfi sunar. Snapshot sürümü `2026-12-24-media.2`, üretim tarihi `2026-12-24` ve kapsamı `curated-research-snapshot` olarak işaretlenmiştir. **53 görev ve 48 merkez kaydı tam NASA kataloğu değildir**; NASA’nın A–Z endeksi insanlı uçuş, teknoloji ve uluslararası görevleri de içerebildiği için otomatik olarak eksiksiz sayılmaz.
+
+Offline veri iki birebir kopya hâlinde bulunur:
+
+- `src/data/nasa/catalog.json` — uygulama derlemesine gömülü kaynak snapshot
+- `public/data/nasa/catalog.json` — statik dağıtım kopyası
+
+Her görevde `domains`, `status`, `period`, `agency`, isteğe bağlı `partner`, `destination`, `centerIds`, `url` ve `sourceIds`; her merkezde `operator`, `location`, `kind`, `dataTypes`, `url` ve `sourceIds` alanları vardır. `sourceIds`, aşağıdaki resmî kaynak kayıtlarına bağlanır. Durum `unknown` olan kayıtlarda işletme durumu canlı doğrulanmamıştır; snapshot gerçek zamanlı telemetry değildir.
+
+### Araştırma kaynakları
+
+Aşağıdaki sayfalar 2026-12-24 tarihinde araştırma için okundu. Sayfaların dinamik içerikleri ve görev durumları değişebilir; bağlantılar resmî referans olarak korunur.
+
+- [NASA Science — All Science Missions](https://science.nasa.gov/science-missions/): beş bilim alanındaki görev indeksi ve öne çıkan görevler.
+- [NASA — A–Z of NASA Missions](https://www.nasa.gov/a-to-z-of-nasa-missions/): geniş görev endeksi; kapsamı bilim alanlarıyla sınırlı değildir.
+- [NASA — Data by Subject](https://www.nasa.gov/nasa-data-by-subject/): disipline göre arşivler, merkezler ve NASA genel veri portalları.
+- [NASA Astrophysics — Data](https://science.nasa.gov/astrophysics/data/): HEASARC/LAMBDA, IRSA, MAST, ADS, NEA, NED ve SIMBAD.
+- [HEASARC — High Energy Astrophysics Missions](https://heasarc.gsfc.nasa.gov/docs/heasarc/missions/allmissions.html): yüksek enerjili astrofizik görevlerinin ayrı resmî listesi.
+- [NASA EOSDIS](https://www.earthdata.nasa.gov/about/esdis/eosdis): Dünya bilimi için dağıtık arşiv ve DAAC mimarisi.
+- [NSSDCA Master Catalog](https://nssdc.gsfc.nasa.gov/nmc/): uzay bilimi görevleri, deneyleri ve veri koleksiyonları.
+- [NASA Planetary Data System](https://pds.nasa.gov/): gezegen bilimi verilerinin dağıtık düğümlerle korunması.
+- [NASA Open Science Data Repository](https://osdr.nasa.gov/): biyoloji ve fizik deneylerine ait metadata ve veri deposu.
+- [NASA SMD — Vision](https://science.nasa.gov/about-us/smd-vision/): Earth Science, Planetary Science, Heliophysics, Astrophysics ve Biological and Physical Sciences beş bilimsel öncelik alanıdır.
+- [NASA Open Data — CKAN package_search](https://data.nasa.gov/api/3/action/package_search): kullanıcı başlatımlı canlı dataset metadata araması; evrensel görev API’si değildir.
+
+### Canlı ve offline davranış
+
+Uygulama açıldığında veya NASA Bilim sekmeleri arasında geçiş yapılırken bu snapshot için ağ isteği yapılmaz. **Canlı dataset ara** düğmesi ancak kullanıcı tarafından tetiklendiğinde `https://data.nasa.gov/api/3/action/package_search?q=...&rows=12` isteği gönderir. Yanıt, görev listesi değil dataset metadata kayıtlarıdır. Doğrudan istek başarısız olursa mevcut NASA erişim katmanının CORS yedekleri yalnızca bu kullanıcı isteği sırasında denenebilir; sorgu metni ilgili hizmetlere iletilebilir. CORS, ağ veya HTTP hatasında kullanıcıya hata ve aranan terime uyan offline görev/merkez eşleşmeleri gösterilir.
+
+Snapshot’ın referans bütünlüğü, iki JSON kopyasının eşitliği, Türkçe ve aksanlardan bağımsız arama ve CKAN çözümlemesi `npm test` komutuyla doğrulanır. Testler ağ erişimi gerektirmez.
+
+### Yerel medya ve provenance
+
+**Yerel medya** sekmesi beş katalog kaydını yalnızca paketlenmiş yerel dosyalarla sunar: Hubble yörünge fotoğrafı, Webb alt sistemleri şeması, PIA25735 işaretli Perseverance selfie’si, Terra enstrüman şeması ve PIA26528 Perseverance toz şeytanı animasyonu. Görüntüler mevcut yerel görüntü laboratuvarında açılabilir; video yerel MP4/WebM kaynaklarıyla oynatılır, mevcut kare PNG olarak indirilebilir. Dış URL’ler oynatıcı kaynağı değildir; resmî provenance ve gerektiğinde indirilen kaynak ayna olarak gösterilir.
+
+- **Hubble:** [NASA Science — About Hubble](https://science.nasa.gov/mission/hubble/overview/about-hubble/), kredi `NASA`; yerel JPEG ve thumbnail, kaynak sayfadaki WebP görselinden üretilmiştir.
+- **Webb:** [NASA Science — Webb Overview](https://science.nasa.gov/mission/webb/about-overview/), kredi `NASA`; etiketli `webb-observatory` şemasının yerel JPEG kopyası.
+- **Perseverance görüntü:** [NASA Science — PIA25735](https://science.nasa.gov/photojournal/annotated-version-of-perseverance-selfie-with-sample-tubes/), kredi `NASA/JPL-Caltech/MSSS`; Three Forks sample depot’taki işaretli selfie’nin yerel 1024×957 rendition’ı.
+- **Terra:** [NASA Earthdata — Terra: Five Instruments](https://www.earthdata.nasa.gov/news/feature-articles/terra-five-instruments-one-monumental-data-record), kredi `NASA image / NASA Earthdata`; `terra_instruments.jpg` şemasının yerel kopyası.
+- **Perseverance video:** [NASA Science — PIA26528](https://science.nasa.gov/photojournal/perserverance-captures-crater-rim-dust-devil-eating-its-own/), kredi `NASA/JPL-Caltech/SSI`. Resmî sayfa 21 çerçeve ve 1280×240 animasyonu açıklar. Yerel kaynak GIF, [Wikimedia Commons PIA26528 kopyasından](https://commons.wikimedia.org/wiki/File:PIA26528-Mars-PerseveranceRover-DustDevil-Animation-20250125.gif) edinilmiştir; Commons kaydı dosyayı NASA/JPL-Caltech/SSI kaynağı ve PIA26528 olarak etiketler. Resmî NASA binary’siyle byte-level karşılaştırma yapılamadığı için bu sınır manifest ve arayüz notlarında korunur. Yerel H.264 MP4 ve VP9 WebM, 30 fps olarak bu GIF’ten üretilmiştir; poster ilk çerçevedir.
+
+Genel kullanım için [NASA Images and Media yönergeleri](https://www.nasa.gov/nasa-brand-center/images-and-media/) geçerlidir; NASA kimliği/logosu kullanımı ayrıca kısıtlanabilir. Her dosyanın rolü, yerel yolu, byte sayısı, SHA-256 değeri ve kaynak metadata’sı `public/data/nasa/media/manifest.json` içinde tutulur. Medya testleri katalog–manifest referanslarını, gerçek dosya checksum’larını ve dış URL’lerin oynatıcı kaynağı olarak reddedildiğini ağ istemeden kontrol eder.
+
+## Harita veri ve lisans notları
 
 Bu dosya, **Harita** penceresindeki **2B Atlas**, **3B Samanyolu**, **Güneş Sistemi**, **Gezegen Küreleri** ve **Galaksi Yüzeyi** sekmesinde kullanılan katalogların, dokuların, sayısal referansların ve görsellerin kaynaklarını, pinned sürümlerini ve yapılan değişiklikleri açıklar. Beş görünüm aynı Harita penceresinde bulunur; FITS araçları bu notun kapsamı dışındadır.
 

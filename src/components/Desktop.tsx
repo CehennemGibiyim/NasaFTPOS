@@ -14,6 +14,7 @@ import {
   Search,
   Square,
   SquareTerminal,
+  Telescope,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -38,6 +39,7 @@ import { ControlPanel } from "./apps/ControlPanel";
 import { Explorer } from "./apps/Explorer";
 import { Gallery } from "./apps/Gallery";
 import { Missions } from "./apps/Missions";
+import { NasaScience } from "./apps/NasaScience";
 import { SearchApp } from "./apps/SearchApp";
 import { Terminal } from "./apps/Terminal";
 import { About } from "./apps/About";
@@ -62,6 +64,7 @@ const LAUNCHERS: { app: AppId; label: string; icon: LucideIcon }[] = [
   { app: "gallery", label: "Galeri", icon: Images },
   { app: "skyMap", label: "Harita", icon: Globe },
   { app: "missions", label: "Görevler", icon: Orbit },
+  { app: "nasaScience", label: "NASA Bilim", icon: Telescope },
   { app: "search", label: "Ara", icon: Search },
   { app: "terminal", label: "Terminal", icon: SquareTerminal },
   { app: "catalogs", label: "Kataloglar", icon: Database },
@@ -75,6 +78,7 @@ const SPEC: Record<AppId, { title: string; w: number; h: number; single?: boolea
   gallery: { title: "Galeri", w: 900, h: 620, single: true },
   skyMap: { title: "Gökyüzü Haritası", w: 1100, h: 700, single: true },
   missions: { title: "Görevler", w: 860, h: 600, single: true },
+  nasaScience: { title: "NASA Bilim Merkezi", w: 1080, h: 700, single: true },
   search: { title: "Ara", w: 640, h: 500, single: true },
   terminal: { title: "Terminal", w: 700, h: 440, single: true },
   about: { title: "Hakkında", w: 560, h: 560, single: true },
@@ -197,6 +201,7 @@ const AppHost = memo(function AppHost({
     case "gallery": return <Gallery />;
     case "skyMap": return <SkyMap />;
     case "missions": return <Missions />;
+    case "nasaScience": return <NasaScience />;
     case "search": return <SearchApp />;
     case "terminal": return <Terminal start={props.prog} />;
     case "about": return <About />;
