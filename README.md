@@ -1,0 +1,100 @@
+# NasaFTPOS
+
+NasaFTPOS, NASA HEASARC FTP arşivini tarayıcıda gezen; FITS dosyalarını inceleyen, düzenleyen ve seçili NASA araçlarını yerel olarak çalıştıran statik bir masaüstü benzeri web uygulamasıdır. Sunucu, veritabanı veya NASA sunucusunda kod çalıştırma gerektirmez.
+
+> **Önemli:** Bu, NASA'nın resmi bir ürünü değildir. Yerleşik arşiv ve paketler tam HEASARC dağıtımı değil; çevrimdışı gezinme ve uygulama akışlarını göstermek için hazırlanmış küçük demo içeriklerdir.
+
+## Canlı site
+
+[GitHub Pages üzerindeki NasaFTPOS](https://cehennemgibiyim.github.io/NasaFTPOS/)
+
+## Özellikler
+
+- HEASARC benzeri klasör ve dosya gezintisi; yerleşik arşiv ve canlı arşiv seçenekleri
+- FITS görüntü ve tablo görüntüleme, başlık inceleme ve çoklu HDU desteği
+- Süzme, hesaplama, sıralama, birleştirme ve başlık/sağlama toplamı işlemleri
+- Yerel sanal disk ve tarayıcı içi kalıcı depolama
+- PIMMS, Viewing, McCammon hesaplamaları ve seçili `ft*`/CFITSIO araçları
+- Satır bazlı, çok karolu, kayıpsız **GZIP_1** ile `fpack` / `funpack`
+- Statik GitHub Pages dağıtımı; arka uç API'si gerekmez
+
+## Yerel çalıştırma
+
+Gereksinimler: **Node.js 22** ve **npm**.
+
+```bash
+npm ci
+npm run dev
+```
+
+Vite geliştirme sunucusu başlatılır. Production statik dosyalarını üretmek ve yerel olarak önizlemek için:
+
+```bash
+npm run typecheck
+npm run build:dist
+npm run preview
+```
+
+`npm run build:dist`, siteyi `dist/` klasörüne yazar. GitHub Actions da bu komutu kullanır. `npm run build` ise ayrıca eski statik yayın betiğini çalıştırarak kök dizine ve `docs/` klasörüne kopya oluşturur; düzenli yerel kontrol için `build:dist` yeterlidir.
+
+## GitHub Pages dağıtımı
+
+`.github/workflows/deploy.yml`, `main` branch'ına her push sonrası statik siteyi derleyip yayınlar. Pages'in çalışması için repository ayarlarında:
+
+1. **Settings → Pages → Build and deployment → Source** bölümünde **GitHub Actions** seçin.
+2. `main` branch'ına workflow değişikliği veya kod değişikliği push edin.
+3. **Actions → GitHub Pages Statik Dağıtım** işinin tamamlanmasını bekleyin.
+
+Site adresi: `https://cehennemgibiyim.github.io/NasaFTPOS/`
+
+Pages henüz etkin değilse Actions'ta `configure-pages` adımında hata alınabilir. Bu durumda önce Pages kaynağını GitHub Actions olarak etkinleştirin ve workflow'u yeniden çalıştırın.
+
+## Kullanım
+
+Uygulamada **Dosyalar**, **Programlar**, **Terminal**, **Galeri** ve **Hakkında** bölümleri bulunur. Arşivdeki örnekleri veya sanal diskteki dosyaları kullanabilirsiniz.
+
+Terminal örnekleri:
+
+```text
+ftlist /FTP/heasarc/hera/sample_files/sample.table.fits HC
+ftselect '/FTP/heasarc/hera/sample_files/sample.table.fits[EVENTS]' 'outfile=!secilen.fits' 'expression=PI > 100'
+fpack -g -v /FTP/heasarc/hera/sample_files/sample.image.fits
+```
+
+Oluşturulan `/home/...` dosyaları tarayıcının IndexedDB depolamasında tutulur. Tarayıcı verilerini temizlemek yerel dosyaları ve tercihleri siler.
+
+## FITS ve arşiv sınırları
+
+Bu proje tam CFITSIO veya HEASoft değildir. Aşağıdaki durumlar desteklenmez veya sınırlıdır:
+
+- `RICE_1`, `HCOMPRESS_1`, `PLIO_1` ve `GZIP_2` sıkıştırma yöntemleri desteklenmez; `fpack` yalnızca satır bazlı GZIP_1 üretir.
+- Genel P/Q/X değişken dizi tablo düzenleme yolları desteklenmez. FITS okuyucu genel heap deskriptörlerini takip etmez.
+- XSPEC gibi büyük dış paketler yer almaz.
+- Çok büyük dosyalar tarayıcının bellek sınırlarına tabidir.
+- Canlı HEASARC erişimi ağ ve CORS/proxy koşullarına bağlıdır; yerleşik arşiv çevrimdışı fallback sağlar.
+- Yerleşik paketler küçük örnek arşivlerdir; yeni README/Fortran metinleri de tam NASA belgeleri değil, yerel kısa özetlerdir.
+
+## Proje yapısı
+
+```text
+src/                         React, TypeScript ve tarayıcı uygulama kodu
+src/lib/fits.ts              FITS okuma
+src/lib/fitsWrite.ts         FITS yazma, heap ve sağlama toplamları
+src/lib/fitsTools.ts         ft* araçları ve GZIP_1 fpack/funpack
+public/data/                 Yerleşik arşiv, örnek FITS ve metin varlıkları
+public/programs/help/        Program yardım sayfaları
+scripts/generate-data.py     Statik arşiv varlıklarını üretir
+scripts/publish-static.mjs   Eski kök/docs statik kopya betiği
+.github/workflows/deploy.yml GitHub Pages Actions iş akışı
+programs/                    Eski/native derleme yardımcıları; statik uygulama bunları çalıştırmaz
+```
+
+Statik varlıkları değiştirmek isterseniz `python3 scripts/generate-data.py` betiğini kullanabilirsiniz. Betik birçok ikili varlığı da yeniden üretir; yalnızca gerekli olduğunda ve değişiklikleri inceleyerek çalıştırın.
+
+## Kaynak gösterme
+
+HEASARC verilerini kullanan çalışmalarda arşivin önerdiği kaynak gösterimi:
+
+> This research has made use of data obtained through the High Energy Astrophysics Science Archive Research Center Online Service, provided by the NASA/Goddard Space Flight Center.
+
+NasaFTPOS, NASA veya HEASARC tarafından resmi olarak desteklenen bir yazılım değildir.
