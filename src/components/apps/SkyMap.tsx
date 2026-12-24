@@ -3,8 +3,10 @@ import { Box, Globe, Info, Search, Star } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   filterSkyObjects,
+  findSkyObject,
   formatDec,
   formatDistance,
+  formatDistanceMethod,
   formatRa,
   KIND_COLOR,
   KIND_LABEL,
@@ -15,13 +17,16 @@ import { Galaxy3D } from "./Galaxy3D";
 import { SkyAtlas } from "./SkyAtlas";
 
 type MapTab = "atlas" | "galaxy";
+const SIDEBAR_LIMIT = 100;
 
 export function SkyMap() {
   const [tab, setTab] = useState<MapTab>("atlas");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const objects = useMemo(() => filterSkyObjects(query), [query]);
-  const selected = SKY_OBJECTS.find((object) => object.id === selectedId) ?? null;
+  const selected = findSkyObject(selectedId);
+  const sidebarObjects = objects.slice(0, SIDEBAR_LIMIT);
+  const atlasObjects = objects;
 
   const select = (object: SkyObject) => setSelectedId(object.id);
   const clearSelection = () => setSelectedId(null);
@@ -73,9 +78,9 @@ export function SkyMap() {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {tab === "atlas" ? (
-            <SkyAtlas objects={objects} selected={selected} onSelect={select} onReset={clearSelection} />
+            <SkyAtlas objects={atlasObjects} selected={selected} onSelect={select} onReset={clearSelection} />
           ) : (
-            <Galaxy3D />
+            <Galaxy3D objects={objects} selected={selected} onSelect={select} onReset={clearSelection} />
           )}
         </div>
 
@@ -84,17 +89,17 @@ export function SkyMap() {
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-cond text-sm font-semibold">Nesne kataloğu</h3>
               <span className="font-mono text-[11px] text-white/55" aria-live="polite">
-                {objects.length} / {SKY_OBJECTS.length}
+                {objects.length.toLocaleString("tr-TR")} / {SKY_OBJECTS.length.toLocaleString("tr-TR")}
               </span>
             </div>
             {selected ? (
               <section className="mt-3 rounded-[3px] border border-white/10 bg-white/5 p-2.5" aria-label="Seçili nesne bilgileri">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <h4 className="font-cond text-base font-semibold">{selected.name}</h4>
-                    {selected.alias && <p className="font-mono text-[11px] text-glow">{selected.alias}</p>}
+                    {selected.alias && <p className="break-words font-mono text-[11px] text-glow">{selected.alias}</p>}
                   </div>
-                  <button type="button" className="text-xs text-white/60 underline hover:text-white" onClick={clearSelection}>
+                  <button type="button" className="shrink-0 text-xs text-white/60 underline hover:text-white" onClick={clearSelection}>
                     Temizle
                   </button>
                 </div>
@@ -107,8 +112,21 @@ export function SkyMap() {
                   <dd className="font-mono">{formatDec(selected.dec)}</dd>
                   <dt className="text-white/45">Uzaklık</dt>
                   <dd>{formatDistance(selected.distanceLy)}</dd>
+                  <dt className="text-white/45">Mesafe tipi</dt>
+                  <dd>{formatDistanceMethod(selected.distanceMethod)}</dd>
                   <dt className="text-white/45">Takımyıldız</dt>
                   <dd>{selected.constellation}</dd>
+                  {selected.magnitude !== undefined && selected.magnitude !== null && (
+                    <><dt className="text-white/45">Parlaklık</dt><dd className="font-mono">{selected.magnitude}</dd></>
+                  )}
+                  {selected.spectralType && (
+                    <><dt className="text-white/45">Spektral</dt><dd className="font-mono">{selected.spectralType}</dd></>
+                  )}
+                  {selected.angularSizeArcmin && (
+                    <><dt className="text-white/45">Açısal boyut</dt><dd>{selected.angularSizeArcmin}′</dd></>
+                  )}
+                  <dt className="text-white/45">Kaynak</dt>
+                  <dd>{selected.source}</dd>
                 </dl>
                 <p className="mt-2 text-[11px] leading-relaxed text-white/65">{selected.description}</p>
               </section>
@@ -121,7 +139,7 @@ export function SkyMap() {
           </div>
 
           <ul className="min-h-0 flex-1 overflow-y-auto p-2" aria-label="Harita nesneleri">
-            {objects.map((object) => (
+            {sidebarObjects.map((object) => (
               <li key={object.id}>
                 <button
                   type="button"
@@ -134,7 +152,7 @@ export function SkyMap() {
                   <span className="flex items-center gap-2">
                     <span className="size-2 shrink-0 rounded-full" style={{ background: KIND_COLOR[object.kind] }} />
                     <span className="min-w-0 flex-1 truncate text-xs font-medium">{object.name}</span>
-                    {object.alias && <span className="shrink-0 font-mono text-[10px] text-white/50">{object.alias}</span>}
+                    {object.alias && <span className="max-w-20 shrink-0 truncate font-mono text-[10px] text-white/50">{object.alias}</span>}
                   </span>
                   <span className="mt-0.5 block truncate pl-4 text-[10px] text-white/45">
                     {KIND_LABEL[object.kind]} · {object.constellation}
@@ -145,11 +163,19 @@ export function SkyMap() {
             {!objects.length && (
               <li className="p-3 text-xs text-white/55">Aramanızla eşleşen nesne yok. Farklı bir ad veya katalog kodu deneyin.</li>
             )}
+            {objects.length > sidebarObjects.length && (
+              <li className="p-3 text-[10px] leading-relaxed text-white/45">
+                İlk {SIDEBAR_LIMIT} sonuç gösteriliyor. Daha fazla sonuç için aramayı daraltın.
+              </li>
+            )}
           </ul>
 
           <div className="flex shrink-0 items-start gap-2 border-t border-white/10 p-3 text-[10px] leading-relaxed text-white/45">
             <Star className="mt-0.5 size-3 shrink-0" />
-            <p>Demo katalog: koordinatlar yuvarlanmıştır. 3B galaksi modeli temsili ölçekte olup bilimsel mesafe haritası değildir.</p>
+            <p>
+              HYG v4.1 ve OpenNGC verileri (CC BY-SA 4.0). Yıldızlar doğrusal mesafe ölçeğinde; bilinen deep-sky mesafeleri log sıkıştırılır, bilinmeyenler yön küresindedir.
+              {" "}<a className="underline hover:text-white" href="DATA_SOURCES.md" target="_blank" rel="noreferrer">Veri ve lisans notları</a>
+            </p>
           </div>
         </aside>
       </div>
