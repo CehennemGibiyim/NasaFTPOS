@@ -35,7 +35,7 @@ Snapshot’ın referans bütünlüğü, iki JSON kopyasının eşitliği, Türk�
 
 ### Yerel medya ve provenance
 
-**Yerel medya** sekmesi beş katalog kaydını yalnızca paketlenmiş yerel dosyalarla sunar: Hubble yörünge fotoğrafı, Webb alt sistemleri şeması, PIA25735 işaretli Perseverance selfie’si, Terra enstrüman şeması ve PIA26528 Perseverance toz şeytanı animasyonu. Görüntüler mevcut yerel görüntü laboratuvarında açılabilir; video yerel MP4/WebM kaynaklarıyla oynatılır, mevcut kare PNG olarak indirilebilir. Dış URL’ler oynatıcı kaynağı değildir; resmî provenance ve gerektiğinde indirilen kaynak ayna olarak gösterilir.
+**Yerel medya** sekmesi beş katalog kaydını yalnızca paketlenmiş yerel dosyalarla sunar: Hubble yörünge fotoğrafı, Webb alt sistemleri şeması, PIA25735 işaretli Perseverance selfie’si, Terra enstrüman şeması ve PIA26528 Perseverance toz şeytanı animasyonu. Türkçe ve aksanlardan bağımsız arama ile görev filtresi desteklenir; görev detayındaki medya bağlantıları ilgili kaydı doğrudan açar. Görüntüler mevcut yerel görüntü laboratuvarında açılabilir; video yerel MP4/WebM kaynaklarıyla oynatılır, mevcut kare PNG olarak indirilebilir. Dış URL’ler oynatıcı kaynağı değildir; resmî provenance ve gerektiğinde indirilen kaynak ayna olarak gösterilir.
 
 - **Hubble:** [NASA Science — About Hubble](https://science.nasa.gov/mission/hubble/overview/about-hubble/), kredi `NASA`; yerel JPEG ve thumbnail, kaynak sayfadaki WebP görselinden üretilmiştir.
 - **Webb:** [NASA Science — Webb Overview](https://science.nasa.gov/mission/webb/about-overview/), kredi `NASA`; etiketli `webb-observatory` şemasının yerel JPEG kopyası.

@@ -30,6 +30,9 @@ jobs:
       - name: Bağımlılıkları yükle
         run: npm ci
 
+      - name: NASA testlerini çalıştır
+        run: npm test
+
       - name: Statik siteyi derle
         run: npm run build:dist
 

@@ -1,0 +1,30 @@
+name: NASA Testleri ve Statik Derleme
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bağımlılıkları yükle
+        run: npm ci
+
+      - name: NASA testlerini çalıştır
+        run: npm test
+
+      - name: Statik siteyi derle
+        run: npm run build:dist
