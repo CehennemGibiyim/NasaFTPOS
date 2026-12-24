@@ -13,7 +13,7 @@ NasaFTPOS, NASA HEASARC FTP arşivini tarayıcıda gezen; FITS dosyalarını inc
 - HEASARC benzeri klasör ve dosya gezintisi; yerleşik arşiv ve canlı arşiv seçenekleri
 - **NASA Bilim (ayrı pencere):** beş SMD bilim alanında 53 görev ve 48 arşiv/operasyon/portalı; Türkçe arama, filtreler ve resmî kaynak bağlantıları
 - NASA Bilim için sürümlü offline JSON snapshot’ı; açık butonla NASA Open Data dataset metadata araması ve hata durumunda offline fallback
-- **Yerel medya çalışma alanı:** dört yerel NASA görseli, görüntü laboratuvarı ve PIA26528 animasyonunun yerel MP4/WebM oynatıcı; provenance ve checksum manifestosu
+- **Yerel medya çalışma alanı:** dört yerel NASA görseli, Türkçe arama/görev filtresi, görev detayından doğrudan açma, görüntü laboratuvarı ve PIA26528 animasyonunun yerel MP4/WebM oynatıcı; provenance ve checksum manifestosu
 - FITS görüntü ve tablo görüntüleme, başlık inceleme ve çoklu HDU desteği
 - Süzme, hesaplama, sıralama, birleştirme ve başlık/sağlama toplamı işlemleri
 - Yerel sanal disk ve tarayıcı içi kalıcı depolama
@@ -62,13 +62,15 @@ Testler Node.js 22’nin TypeScript type-stripping özelliğini kullanır; ağ e
 
 Site adresi: `https://cehennemgibiyim.github.io/NasaFTPOS/`
 
+Pull request’lerde `.github/workflows/test.yml`, `npm test` ve `npm run build:dist` adımlarını çalıştırır. `main` branch’ına yapılan dağıtımlarda ise Pages build’ından önce `npm test` çalıştırılır; böylece katalog, medya checksum’ları ve statik derleme birlikte kontrol edilir.
+
 Pages henüz etkin değilse Actions'ta `configure-pages` adımında hata alınabilir. Bu durumda önce Pages kaynağını GitHub Actions olarak etkinleştirin ve workflow'u yeniden çalıştırın.
 
 ## Kullanım
 
 Uygulamada **Dosyalar**, **Programlar**, **Terminal**, **Galeri** ve **Hakkında** bölümleri bulunur. Arşivdeki örnekleri veya sanal diskteki dosyaları kullanabilirsiniz. **Harita** başlatıcısı tek pencerede beş sekme sunar: **2B Atlas**, **3B Samanyolu**, **Güneş Sistemi**, **Gezegen Küreleri** ve **Galaksi Yüzeyi**. Ayrı bir **Gezegenler** başlatıcısı yoktur; mevcut HYG/OpenNGC atlası ve FITS araçları korunur.
 
-**NASA Bilim** başlatıcısı Harita’dan bağımsız yeni bir pencere açar. **Görev kataloğu** ve **Veri merkezleri** sekmeleri varsayılan olarak gömülü offline snapshot’ı kullanır; arama büyük/küçük harf ve Türkçe karakterlerden bağımsızdır. **Yerel medya** sekmesinde beş yerel kayıt açılır; görüntüler mevcut görüntü laboratuvarına, video ise yerel MP4/WebM oynatıcıya bağlanır. PIA26528 video kaynağının resmî NASA sayfası ve indirilen Commons ayna provenance’ı ayrı gösterilir; dış bağlantı oynatıcıya bağımlı değildir. **Canlı açık veri** sekmesinde ancak **Canlı dataset ara** düğmesine basıldığında `data.nasa.gov` CKAN `package_search` isteği yapılır. Bu sonuçlar görev durumu değildir; dataset metadata’sıdır. Doğrudan istek başarısız olursa mevcut NASA erişim katmanının CORS yedekleri yalnızca bu kullanıcı isteği sırasında denenebilir; sorgu metni ilgili hizmetlere iletilebilir. Ağ, CORS veya API hatasında canlı sonuç uydurulmaz ve aranan terime uyan offline görev/merkez kayıtları gösterilir.
+**NASA Bilim** başlatıcısı Harita’dan bağımsız yeni bir pencere açar. **Görev kataloğu** ve **Veri merkezleri** sekmeleri varsayılan olarak gömülü offline snapshot’ı kullanır; arama büyük/küçük harf ve Türkçe karakterlerden bağımsızdır. **Yerel medya** sekmesinde beş yerel kayıt, Türkçe ve aksanlardan bağımsız arama ile görev filtresi üzerinden açılır; görev detayındaki **Yerel medya** bağlantıları ilgili kaydı doğrudan çalışma alanına taşır. Görüntüler mevcut görüntü laboratuvarına, video ise yerel MP4/WebM oynatıcıya bağlanır. PIA26528 video kaynağının resmî NASA sayfası ve indirilen Commons ayna provenance’ı ayrı gösterilir; dış bağlantı oynatıcıya bağımlı değildir. **Canlı açık veri** sekmesinde ancak **Canlı dataset ara** düğmesine basıldığında `data.nasa.gov` CKAN `package_search` isteği yapılır. Bu sonuçlar görev durumu değildir; dataset metadata’sıdır. Doğrudan istek başarısız olursa mevcut NASA erişim katmanının CORS yedekleri yalnızca bu kullanıcı isteği sırasında denenebilir; sorgu metni ilgili hizmetlere iletilebilir. Ağ, CORS veya API hatasında canlı sonuç uydurulmaz ve aranan terime uyan offline görev/merkez kayıtları gösterilir.
 
 Terminal örnekleri:
 
@@ -128,7 +130,8 @@ public/data/space/           Offline gezegen/galaksi dokuları ve kaynak manifes
 public/programs/help/        Program yardım sayfaları
 scripts/generate-data.py     Statik arşiv varlıklarını üretir
 scripts/publish-static.mjs   Eski kök/docs statik kopya betiği
-.github/workflows/deploy.yml GitHub Pages Actions iş akışı
+.github/workflows/test.yml Pull request test ve statik derleme iş akışı
+.github/workflows/deploy.yml GitHub Pages Actions iş akışı (dağıtımlardan önce testler dahil)
 programs/                    Eski/native derleme yardımcıları; statik uygulama bunları çalıştırmaz
 ```
 

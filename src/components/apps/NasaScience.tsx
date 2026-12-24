@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Database,
   ExternalLink,
+  Film,
   FlaskConical,
   Globe,
   Image as ImageIcon,
@@ -18,7 +19,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { NasaMediaGallery } from "./NasaMedia";
-import { allNasaMedia } from "@/lib/nasaMedia";
+import { allNasaMedia, filterNasaMedia } from "@/lib/nasaMedia";
 import {
   filterNasaCenters,
   filterNasaMissions,
@@ -128,9 +129,11 @@ function EmptyState({ title, children, onReset }: { title: string; children: str
 function MissionDetail({
   mission,
   onOpenCenter,
+  onOpenMedia,
 }: {
   mission: NasaMission;
   onOpenCenter: (id: string) => void;
+  onOpenMedia: (id: string) => void;
 }) {
   const centers = mission.centerIds.map(findNasaCenter).filter((center): center is NasaCenter => !!center);
   return (
@@ -189,6 +192,27 @@ function MissionDetail({
           <ul className="mt-1 list-disc pl-4 text-xs text-white/65">
             {mission.objectives.map((objective) => <li key={objective}>{objective}</li>)}
           </ul>
+        </div>
+      )}
+      {!!mission.media?.length && (
+        <div className="mt-5 border-t border-white/10 pt-3">
+          <h4 className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-white/45 uppercase">
+            <ImageIcon className="size-3.5" /> Yerel medya
+          </h4>
+          <div className="mt-2 grid gap-1">
+            {mission.media.map((media) => (
+              <button
+                type="button"
+                key={media.id}
+                onClick={() => onOpenMedia(media.id)}
+                className="flex items-center gap-2 rounded border border-white/10 bg-white/5 px-2 py-1.5 text-left text-xs text-white/75 hover:border-sky-300/30 hover:bg-sky-300/10 hover:text-white"
+              >
+                {media.kind === "video" ? <Film className="size-3.5 shrink-0 text-sky-300/70" /> : <ImageIcon className="size-3.5 shrink-0 text-sky-300/70" />}
+                <span className="min-w-0 flex-1 truncate">{media.title}</span>
+                <ChevronRight className="size-3.5 shrink-0 text-white/35" />
+              </button>
+            ))}
+          </div>
         </div>
       )}
       <div className="mt-5 border-t border-white/10 pt-3">
@@ -344,6 +368,9 @@ export function NasaScience() {
   const [query, setQuery] = useState("");
   const [domain, setDomain] = useState<DomainFilter>("all");
   const [status, setStatus] = useState<StatusFilter>("all");
+  const [mediaQuery, setMediaQuery] = useState("");
+  const [mediaMissionId, setMediaMissionId] = useState("all");
+  const [mediaOpenId, setMediaOpenId] = useState<string | null>(null);
   const [selectedMissionId, setSelectedMissionId] = useState<string | null>(NASA_MISSIONS[0]?.id ?? null);
   const [selectedCenterId, setSelectedCenterId] = useState<string | null>(NASA_CENTERS[0]?.id ?? null);
   const [liveQuery, setLiveQuery] = useState("hubble");
@@ -362,13 +389,28 @@ export function NasaScience() {
 
   const missions = useMemo(() => filterNasaMissions({ query, domain, status }), [query, domain, status]);
   const centers = useMemo(() => filterNasaCenters({ query, domain }), [query, domain]);
+  const mediaItems = useMemo(() => allNasaMedia(NASA_MISSIONS), []);
+  const mediaMissions = useMemo(() => NASA_MISSIONS.filter((mission) => !!mission.media?.length), []);
+  const filteredMedia = useMemo(
+    () => filterNasaMedia(mediaItems, { query: mediaQuery, missionId: mediaMissionId }),
+    [mediaItems, mediaQuery, mediaMissionId],
+  );
   const selectedMission = missions.find((mission) => mission.id === selectedMissionId) ?? missions[0];
   const selectedCenter = centers.find((center) => center.id === selectedCenterId) ?? centers[0];
+
+  useEffect(() => {
+    if (mediaOpenId && !filteredMedia.some((item) => item.media.id === mediaOpenId)) setMediaOpenId(null);
+  }, [filteredMedia, mediaOpenId]);
 
   const resetFilters = () => {
     setQuery("");
     setDomain("all");
     setStatus("all");
+  };
+  const resetMediaFilters = () => {
+    setMediaQuery("");
+    setMediaMissionId("all");
+    setMediaOpenId(null);
   };
   const openCenter = (id: string) => {
     setSelectedCenterId(id);
@@ -420,11 +462,18 @@ export function NasaScience() {
 
   const changeView = (next: View) => {
     setView(next);
+    if (next !== "media") setMediaOpenId(null);
     if (next !== "live") {
       requestRef.current += 1;
       abortRef.current?.abort();
       abortRef.current = null;
     }
+  };
+  const openMedia = (id: string) => {
+    setMediaQuery("");
+    setMediaMissionId("all");
+    setMediaOpenId(id);
+    changeView("media");
   };
 
   return (
@@ -529,7 +578,7 @@ export function NasaScience() {
               )}
             </div>
             <aside className="max-h-80 shrink-0 overflow-y-auto border-t border-white/10 bg-[#0a1625] @lg:max-h-none @lg:w-80 @lg:border-t-0 @lg:border-l">
-              {selectedMission ? <MissionDetail mission={selectedMission} onOpenCenter={openCenter} /> : <EmptyState title="Kayıt seçilmedi" onReset={resetFilters}>Bir görev seçin.</EmptyState>}
+              {selectedMission ? <MissionDetail mission={selectedMission} onOpenCenter={openCenter} onOpenMedia={openMedia} /> : <EmptyState title="Kayıt seçilmedi" onReset={resetFilters}>Bir görev seçin.</EmptyState>}
             </aside>
           </div>
         </div>
@@ -602,18 +651,52 @@ export function NasaScience() {
       )}
 
       {view === "media" && (
-        <div className="min-h-0 flex-1 overflow-y-auto p-3">
-          <div className="mb-3 flex flex-wrap items-start gap-3 rounded-[4px] border border-emerald-300/20 bg-emerald-300/[0.04] p-3">
-            <ImageIcon className="mt-0.5 size-5 shrink-0 text-emerald-300" />
-            <div>
-              <h3 className="font-cond text-base font-semibold text-white">Yerel medya çalışma alanı</h3>
-              <p className="mt-1 max-w-3xl text-xs leading-relaxed text-white/55">
-                Görüntüleri mevcut yerel görüntü laboratuvarında açın; videoyu yerel MP4/WebM kaynaklarıyla oynatın.
-                Dış bağlantılar yalnızca resmî provenance içindir ve oynatıcıya bağımlı değildir.
-              </p>
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="shrink-0 border-b border-white/10 bg-[#0b1827] p-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="relative min-w-44 flex-1">
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-white/35" />
+                <input
+                  type="search"
+                  className="field nasa-field w-full border-white/15 bg-white/5 pl-8 text-white placeholder:text-white/35"
+                  aria-label="Yerel medyada ara"
+                  placeholder="Medya, görev veya kaynak ara"
+                  value={mediaQuery}
+                  onChange={(event) => { setMediaQuery(event.target.value); setMediaOpenId(null); }}
+                />
+              </label>
+              <select
+                className="field nasa-field border-white/15 bg-[#122338] text-white"
+                aria-label="Medya görevi filtresi"
+                value={mediaMissionId}
+                onChange={(event) => { setMediaMissionId(event.target.value); setMediaOpenId(null); }}
+              >
+                <option value="all">Tüm görevlerin medyası</option>
+                {mediaMissions.map((mission) => <option key={mission.id} value={mission.id}>{mission.name}</option>)}
+              </select>
+              <button type="button" className="btn border-white/15 bg-white/5 text-white/70" onClick={resetMediaFilters}>Temizle</button>
             </div>
+            <p className="mt-2 text-[11px] text-white/40" aria-live="polite">
+              {filteredMedia.length.toLocaleString("tr-TR")} medya kaydı gösteriliyor · {mediaItems.length.toLocaleString("tr-TR")} yerel kayıt
+            </p>
           </div>
-          <NasaMediaGallery items={allNasaMedia(NASA_MISSIONS)} />
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
+            <div className="mb-3 flex flex-wrap items-start gap-3 rounded-[4px] border border-emerald-300/20 bg-emerald-300/[0.04] p-3">
+              <ImageIcon className="mt-0.5 size-5 shrink-0 text-emerald-300" />
+              <div>
+                <h3 className="font-cond text-base font-semibold text-white">Yerel medya çalışma alanı</h3>
+                <p className="mt-1 max-w-3xl text-xs leading-relaxed text-white/55">
+                  Görüntüleri mevcut yerel görüntü laboratuvarında açın; videoyu yerel MP4/WebM kaynaklarıyla oynatın.
+                  Dış bağlantılar yalnızca resmî provenance içindir ve oynatıcıya bağımlı değildir.
+                </p>
+              </div>
+            </div>
+            {filteredMedia.length ? (
+              <NasaMediaGallery items={filteredMedia} selectedId={mediaOpenId} onSelectedIdChange={setMediaOpenId} />
+            ) : (
+              <EmptyState title="Medya bulunamadı" onReset={resetMediaFilters}>Arama terimini veya görev filtresini değiştirin.</EmptyState>
+            )}
+          </div>
         </div>
       )}
 

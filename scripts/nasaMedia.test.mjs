@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { NASA_MISSIONS } from "../src/lib/nasaCatalog.ts";
-import { allNasaMedia, nasaMediaSources, nasaMediaUrl } from "../src/lib/nasaMedia.ts";
+import { allNasaMedia, filterNasaMedia, nasaMediaSources, nasaMediaUrl } from "../src/lib/nasaMedia.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const mediaRoot = resolve(root, "public/data/nasa/media");
@@ -67,6 +67,16 @@ test("manifest is a complete, current inventory with real byte counts and hashes
       assert.equal(source.sha256, media.sourceSha256);
     }
   }
+});
+
+test("media search combines Turkish text matching with mission filters", () => {
+  const ids = (filter) => filterNasaMedia(mediaItems, filter).map(({ media }) => media.id);
+  assert.deepEqual(ids({ query: "PIA25735" }), ["perseverance-selfie"]);
+  assert.deepEqual(ids({ query: "TOZ" }), ["perseverance-dust-devil-pia26528"]);
+  assert.equal(ids({ query: "PERSEVERANCE" }).length, 2);
+  assert.deepEqual(ids({ missionId: "hubble" }), ["hubble-orbit"]);
+  assert.deepEqual(ids({ query: "hubble", missionId: "webb" }), []);
+  assert.deepEqual(ids({ query: "science.nasa.gov/mission/hubble" }), ["hubble-orbit"]);
 });
 
 test("video playback sources are local and remote sources are rejected", () => {

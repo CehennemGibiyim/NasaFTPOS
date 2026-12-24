@@ -193,22 +193,35 @@ function ImageWorkspace({ media, onClose }: { media: NasaMedia; onClose: () => v
   );
 }
 
-export function NasaMediaGallery({ items }: { items: NasaMediaItem[] }) {
-  const [selected, setSelected] = useState<NasaMediaItem | null>(null);
+type NasaMediaGalleryProps = {
+  items: NasaMediaItem[];
+  selectedId?: string | null;
+  onSelectedIdChange?: (id: string | null) => void;
+};
+
+export function NasaMediaGallery({ items, selectedId: controlledSelectedId, onSelectedIdChange }: NasaMediaGalleryProps) {
+  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
+  const selectedId = controlledSelectedId !== undefined ? controlledSelectedId : internalSelectedId;
+  const selected = items.find((item) => item.media.id === selectedId) ?? null;
+  const setSelectedId = (id: string | null) => {
+    if (onSelectedIdChange) onSelectedIdChange(id);
+    if (controlledSelectedId === undefined) setInternalSelectedId(id);
+  };
+
   useEffect(() => {
     if (!selected) return;
-    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setSelected(null); };
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setSelectedId(null); };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
-  }, [selected]);
+  }, [selected, onSelectedIdChange]);
 
   return (
     <>
       <div className="grid gap-2 @sm:grid-cols-2 @xl:grid-cols-3">
-        {items.map((item) => <MediaCard key={item.media.id} item={item} onOpen={() => setSelected(item)} />)}
+        {items.map((item) => <MediaCard key={item.media.id} item={item} onOpen={() => setSelectedId(item.media.id)} />)}
       </div>
       {selected && typeof document !== "undefined" && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={selected.media.title} onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={selected.media.title} onMouseDown={(e) => { if (e.target === e.currentTarget) setSelectedId(null); }}>
           <div className="flex max-h-[92vh] w-full max-w-6xl min-h-0 flex-col overflow-hidden rounded-[5px] border border-white/20 bg-[#07111d] shadow-2xl">
             <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/10 bg-[#0d1b2b] p-3">
               <div>
@@ -216,10 +229,10 @@ export function NasaMediaGallery({ items }: { items: NasaMediaItem[] }) {
                 <h3 className="mt-1 font-cond text-lg font-semibold text-white">{selected.media.title}</h3>
                 <p className="mt-0.5 text-xs text-white/45">{selected.mission.name}</p>
               </div>
-              <button type="button" className="btn border-white/15 bg-white/5 text-white" onClick={() => setSelected(null)} aria-label="Medya penceresini kapat"><X className="size-4" /></button>
+              <button type="button" className="btn border-white/15 bg-white/5 text-white" onClick={() => setSelectedId(null)} aria-label="Medya penceresini kapat"><X className="size-4" /></button>
             </div>
             <div className="flex min-h-0 flex-1 flex-col">
-              {selected.media.kind === "video" ? <VideoWorkspace media={selected.media} onClose={() => setSelected(null)} /> : <ImageWorkspace media={selected.media} onClose={() => setSelected(null)} />}
+              {selected.media.kind === "video" ? <VideoWorkspace media={selected.media} onClose={() => setSelectedId(null)} /> : <ImageWorkspace media={selected.media} onClose={() => setSelectedId(null)} />}
             </div>
           </div>
         </div>,

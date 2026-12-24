@@ -1,4 +1,5 @@
 import { assetUrl } from "./paths.ts";
+import { normalizeNasaText } from "./nasaCatalog.ts";
 import type { Raster } from "./imaging.ts";
 import type { NasaMedia, NasaMediaSource, NasaMission } from "./nasaTypes.ts";
 
@@ -41,6 +42,34 @@ export function nasaMediaPoster(media: NasaMedia): string | null {
 
 export function allNasaMedia(missions: NasaMission[] = []): NasaMediaItem[] {
   return missions.flatMap((mission) => (mission.media ?? []).map((media) => ({ media, mission })));
+}
+
+export type NasaMediaFilter = {
+  query?: string;
+  missionId?: string;
+};
+
+/** Turkish, accent-insensitive search across local media and their parent mission. */
+export function filterNasaMedia(items: NasaMediaItem[], filter: NasaMediaFilter = {}): NasaMediaItem[] {
+  const query = normalizeNasaText(filter.query ?? "");
+  return items.filter(({ media, mission }) => {
+    if (filter.missionId && filter.missionId !== "all" && mission.id !== filter.missionId) return false;
+    if (!query) return true;
+    const searchText = normalizeNasaText([
+      media.id,
+      media.title,
+      media.description ?? "",
+      media.credit,
+      media.sourceUrl,
+      media.originalUrl ?? "",
+      media.mirrorUrl ?? "",
+      media.kind === "video" ? "video medya" : "image görsel",
+      mission.id,
+      mission.name,
+      mission.summary,
+    ].join(" "));
+    return searchText.includes(query);
+  });
 }
 
 /** Decode a packaged image into the raster format used by the existing local ImageLab. */
