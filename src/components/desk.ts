@@ -7,6 +7,7 @@ export type AppId =
   | "gallery"
   | "skyMap"
   | "missions"
+  | "nasaScience"
   | "search"
   | "terminal"
   | "about"

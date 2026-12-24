@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { NASA_MISSIONS } from "../src/lib/nasaCatalog.ts";
+import { allNasaMedia, nasaMediaSources, nasaMediaUrl } from "../src/lib/nasaMedia.ts";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const mediaRoot = resolve(root, "public/data/nasa/media");
+const manifest = JSON.parse(readFileSync(resolve(mediaRoot, "manifest.json"), "utf8"));
+const mediaItems = allNasaMedia(NASA_MISSIONS);
+
+function diskPath(publicPath) {
+  return resolve(root, "public", publicPath);
+}
+
+function sha256(path) {
+  return createHash("sha256").update(readFileSync(path)).digest("hex");
+}
+
+function walk(directory, prefix = "") {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+    return entry.isDirectory()
+      ? walk(resolve(directory, entry.name), relative)
+      : [`data/nasa/media/${relative}`];
+  });
+}
+
+test("every catalog media card has a packaged local source and unique id", () => {
+  assert.equal(mediaItems.length, 5);
+  assert.equal(new Set(mediaItems.map(({ media }) => media.id)).size, mediaItems.length);
+  for (const { media } of mediaItems) {
+    assert.equal(media.local, true);
+    assert.ok(media.src.startsWith("data/nasa/media/"));
+    assert.ok(statSync(diskPath(media.src)).size > 0);
+    for (const path of [media.posterSrc, media.thumbnailSrc, ...(media.sources ?? []).map((source) => source.src)].filter(Boolean)) {
+      assert.ok(path.startsWith("data/nasa/media/"), `${media.id} has a non-local path: ${path}`);
+      assert.ok(statSync(diskPath(path)).size > 0);
+    }
+  }
+  assert.ok(mediaItems.some(({ media }) => media.kind === "video" && media.sources?.length === 2));
+});
+
+test("manifest is a complete, current inventory with real byte counts and hashes", () => {
+  const manifestPaths = manifest.assets.map((asset) => asset.path).sort();
+  const diskPaths = walk(mediaRoot).filter((path) => !path.endsWith("/manifest.json")).sort();
+  assert.deepEqual(manifestPaths, diskPaths);
+  assert.equal(new Set(manifest.assets.map((asset) => asset.id)).size, manifest.assets.length);
+  for (const asset of manifest.assets) {
+    const path = diskPath(asset.path);
+    assert.equal(asset.bytes, statSync(path).size, asset.path);
+    assert.equal(asset.sha256, sha256(path), asset.path);
+  }
+  for (const { media } of mediaItems) {
+    const primary = manifest.assets.find((asset) => asset.catalogMediaId === media.id && asset.role === "primary");
+    assert.ok(primary, `missing manifest primary for ${media.id}`);
+    assert.equal(primary.path, media.src);
+    assert.equal(primary.bytes, media.bytes);
+    assert.equal(primary.sha256, media.sha256);
+    if (media.sourceSha256) {
+      const source = manifest.assets.find((asset) => asset.catalogMediaId === media.id && asset.role === "source");
+      assert.ok(source);
+      assert.equal(source.bytes, media.sourceBytes);
+      assert.equal(source.sha256, media.sourceSha256);
+    }
+  }
+});
+
+test("video playback sources are local and remote sources are rejected", () => {
+  const video = mediaItems.find(({ media }) => media.kind === "video").media;
+  assert.deepEqual(nasaMediaSources(video).map((source) => source.type), ["video/mp4", "video/webm"]);
+  assert.throws(() => nasaMediaUrl("https://example.com/video.mp4"), /Yerel medya yolu/);
+  assert.throws(() => nasaMediaUrl("data:video/mp4;base64,AA=="), /Yerel medya yolu/);
+  assert.throws(
+    () => nasaMediaSources({ ...video, sources: [{ src: "https://example.com/video.mp4", type: "video/mp4" }] }),
+    /Yerel medya yolu/,
+  );
+});

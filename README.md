@@ -1,8 +1,8 @@
 # NasaFTPOS
 
-NasaFTPOS, NASA HEASARC FTP arşivini tarayıcıda gezen; FITS dosyalarını inceleyen, düzenleyen ve seçili NASA araçlarını yerel olarak çalıştıran statik bir masaüstü benzeri web uygulamasıdır. Sunucu, veritabanı veya NASA sunucusunda kod çalıştırma gerektirmez.
+NasaFTPOS, NASA HEASARC FTP arşivini tarayıcıda gezen; FITS dosyalarını inceleyen, düzenleyen ve seçili NASA araçlarını yerel olarak çalıştıran statik bir masaüstü benzeri web uygulamasıdır. Ayrı **NASA Bilim** penceresi, beş bilimsel alanda görev ve veri merkezi keşfi sağlar. Sunucu, veritabanı veya NASA sunucusunda kod çalıştırma gerektirmez.
 
-> **Önemli:** Bu, NASA'nın resmi bir ürünü değildir. Yerleşik arşiv ve paketler tam HEASARC dağıtımı değil; çevrimdışı gezinme ve uygulama akışlarını göstermek için hazırlanmış küçük demo içeriklerdir.
+> **Önemli:** Bu, NASA'nın resmi bir ürünü değildir. Yerleşik arşiv ve paketler tam HEASARC dağıtımı değil; çevrimdışı gezinme ve uygulama akışlarını göstermek için hazırlanmış küçük demo içeriklerdir. **NASA Bilim** snapshot’ı da resmî kaynaklardan derlenmiş, kapsamının eksiksiz olduğu kanıtlanmamış bir araştırma koleksiyonudur; NASA’nın tam görev listesi veya gerçek zamanlı durum servisi değildir.
 
 ## Canlı site
 
@@ -11,6 +11,9 @@ NasaFTPOS, NASA HEASARC FTP arşivini tarayıcıda gezen; FITS dosyalarını inc
 ## Özellikler
 
 - HEASARC benzeri klasör ve dosya gezintisi; yerleşik arşiv ve canlı arşiv seçenekleri
+- **NASA Bilim (ayrı pencere):** beş SMD bilim alanında 53 görev ve 48 arşiv/operasyon/portalı; Türkçe arama, filtreler ve resmî kaynak bağlantıları
+- NASA Bilim için sürümlü offline JSON snapshot’ı; açık butonla NASA Open Data dataset metadata araması ve hata durumunda offline fallback
+- **Yerel medya çalışma alanı:** dört yerel NASA görseli, görüntü laboratuvarı ve PIA26528 animasyonunun yerel MP4/WebM oynatıcı; provenance ve checksum manifestosu
 - FITS görüntü ve tablo görüntüleme, başlık inceleme ve çoklu HDU desteği
 - Süzme, hesaplama, sıralama, birleştirme ve başlık/sağlama toplamı işlemleri
 - Yerel sanal disk ve tarayıcı içi kalıcı depolama
@@ -41,6 +44,14 @@ npm run preview
 
 `npm run build:dist`, siteyi `dist/` klasörüne yazar. GitHub Actions da bu komutu kullanır. `npm run build` ise ayrıca eski statik yayın betiğini çalıştırarak kök dizine ve `docs/` klasörüne kopya oluşturur; düzenli yerel kontrol için `build:dist` yeterlidir.
 
+NASA Bilim snapshot’ı, canlı yanıt çözümleyicisi ve yerel medya bütünlüğünün testleri için:
+
+```bash
+npm test
+```
+
+Testler Node.js 22’nin TypeScript type-stripping özelliğini kullanır; ağ erişimi gerektirmez.
+
 ## GitHub Pages dağıtımı
 
 `.github/workflows/deploy.yml`, `main` branch'ına her push sonrası statik siteyi derleyip yayınlar. Pages'in çalışması için repository ayarlarında:
@@ -56,6 +67,8 @@ Pages henüz etkin değilse Actions'ta `configure-pages` adımında hata alınab
 ## Kullanım
 
 Uygulamada **Dosyalar**, **Programlar**, **Terminal**, **Galeri** ve **Hakkında** bölümleri bulunur. Arşivdeki örnekleri veya sanal diskteki dosyaları kullanabilirsiniz. **Harita** başlatıcısı tek pencerede beş sekme sunar: **2B Atlas**, **3B Samanyolu**, **Güneş Sistemi**, **Gezegen Küreleri** ve **Galaksi Yüzeyi**. Ayrı bir **Gezegenler** başlatıcısı yoktur; mevcut HYG/OpenNGC atlası ve FITS araçları korunur.
+
+**NASA Bilim** başlatıcısı Harita’dan bağımsız yeni bir pencere açar. **Görev kataloğu** ve **Veri merkezleri** sekmeleri varsayılan olarak gömülü offline snapshot’ı kullanır; arama büyük/küçük harf ve Türkçe karakterlerden bağımsızdır. **Yerel medya** sekmesinde beş yerel kayıt açılır; görüntüler mevcut görüntü laboratuvarına, video ise yerel MP4/WebM oynatıcıya bağlanır. PIA26528 video kaynağının resmî NASA sayfası ve indirilen Commons ayna provenance’ı ayrı gösterilir; dış bağlantı oynatıcıya bağımlı değildir. **Canlı açık veri** sekmesinde ancak **Canlı dataset ara** düğmesine basıldığında `data.nasa.gov` CKAN `package_search` isteği yapılır. Bu sonuçlar görev durumu değildir; dataset metadata’sıdır. Doğrudan istek başarısız olursa mevcut NASA erişim katmanının CORS yedekleri yalnızca bu kullanıcı isteği sırasında denenebilir; sorgu metni ilgili hizmetlere iletilebilir. Ağ, CORS veya API hatasında canlı sonuç uydurulmaz ve aranan terime uyan offline görev/merkez kayıtları gösterilir.
 
 Terminal örnekleri:
 
@@ -76,6 +89,9 @@ Bu proje tam CFITSIO veya HEASoft değildir. Aşağıdaki durumlar desteklenmez 
 - XSPEC gibi büyük dış paketler yer almaz.
 - Çok büyük dosyalar tarayıcının bellek sınırlarına tabidir.
 - Canlı HEASARC erişimi ağ ve CORS/proxy koşullarına bağlıdır; yerleşik arşiv çevrimdışı fallback sağlar.
+- NASA Bilim’deki 53 görev ve 48 merkez kaydı beş bilim alanında derlenmiş bir araştırma koleksiyonudur; **tam ve exhaustive NASA kataloğu değildir**. Görev durumları snapshot tarihindeki resmî sayfa bilgilerinden türetilmiştir ve canlı telemetry değildir; belirsiz kayıtlar `unknown` olarak işaretlenir.
+- Yerel medya dosyaları offline olarak paketlenir; PIA26528’in resmî NASA binary’siyle byte-level karşılaştırma yapılamamıştır. Kaynak GIF’in edinildiği Commons aynası ve resmî provenance `DATA_SOURCES.md` ile medya manifestosunda açıkça ayrılır.
+- NASA Open Data’nın canlı `package_search` uç noktası dataset metadata’sı arar; evrensel, anahtarsız bir all-NASA mission API’si değildir. Doğrudan tarayıcı isteği CORS/ağ koşullarına bağlıdır; kullanıcı canlı sorguyu başlattığında mevcut erişim katmanının CORS yedekleri de denenebilir ve sorgu metni bu hizmetlere iletilebilir. Tüm denemeler başarısız olursa offline fallback kullanılır.
 - Yerleşik paketler küçük örnek arşivlerdir; yeni README/Fortran metinleri de tam NASA belgeleri değil, yerel kısa özetlerdir.
 - Harita kataloğu HYG v4.1 ve OpenNGC'den üretilmiş pinned offline alt kümeleridir. 3B yıldızlar doğrusal mesafe ölçeğinde gösterilir; bilinen deep-sky mesafeleri görselleştirme için logaritmik sıkıştırılır, mesafe bilinmeyen nesneler yön küresinde işaretlenir. Tam bilimsel katalog sorgusu veya FITS/WCS analizi için resmi veritabanlarını kullanın. Veri kaynakları, pinned commit'ler ve CC BY-SA 4.0 share-alike notları `DATA_SOURCES.md` dosyasındadır.
 - Güneş Sistemi animasyonu efemeris değildir; yörünge ve cisim boyutları görsel olarak sıkıştırılmıştır. Sayısal referanslar NASA Planetary Fact Sheet ve Solar System Scope handbook’tır; gerçek değerler bilgi panelindedir. Samanyolu görseli sanatçı izlenimidir. Güneş/gezegen dokuları Solar System Scope (CC BY 4.0), galaksi görselleri ESO/NOIRLab (CC BY 4.0) kaynak ve atıflarıyla `DATA_SOURCES.md` ve `public/data/space/manifest.json` içinde belgelenmiştir.
@@ -96,6 +112,15 @@ src/lib/solarSystemScene.ts  Güneş Sistemi yörünge, doku ve simülasyon moto
 src/lib/spaceData.ts         Gezegen, galaksi ve offline şehir metadata'sı
 src/data/map/                Gömülü pinned katalog alt kümeleri
 src/components/apps/SkyMap.tsx Harita penceresi; beş görünüme tek sekme çubuğuyla erişim
+src/components/apps/NasaScience.tsx Ayrı NASA Bilim penceresi; offline görev/merkez kataloğu, yerel medya ve kullanıcı başlatımlı canlı dataset araması
+src/components/apps/NasaMedia.tsx Yerel görüntü/video galeri ve çalışma alanı
+src/lib/nasaCatalog.ts NASA snapshot filtreleri, Türkçe arama ve CKAN yanıt çözümleyicisi
+src/lib/nasaMedia.ts Yerel medya yolu güvenliği, raster decode ve indirme yardımcıları
+src/lib/nasaTypes.ts NASA Bilim veri modelleri ve Türkçe etiketler
+src/data/nasa/catalog.json Sürümlü offline görev, merkez, kaynak, medya ve provenance snapshot’ı
+public/data/nasa/catalog.json Aynı offline snapshot’ın statik kopyası
+public/data/nasa/media/manifest.json Yerel medya dosyalarının rol, byte ve SHA-256 envanteri
+scripts/nasaMedia.test.mjs Medya referans, checksum ve yerel kaynak testleri
 src/components/apps/SpaceAtlas.tsx Harita içinde yeniden kullanılan Güneş Sistemi, gezegen küreleri ve galaksi görünümleri
 src/components/apps/SolarSystem.tsx Güneş Sistemi arayüzü ve bilgi paneli
 public/data/                 Yerleşik arşiv, örnek FITS, katalog ve uzay dokusu kopyaları
