@@ -1,6 +1,6 @@
 # Harita veri ve lisans notları
 
-Bu dosya, **2B Atlas**, **3B Samanyolu**, **Güneş Sistemi**, **Gezegen Küreleri** ve **Galaksi Yüzeyi** görünümlerinde kullanılan katalogların, dokuların, sayısal referansların ve görsellerin kaynaklarını, pinned sürümlerini ve yapılan değişiklikleri açıklar. Uygulamanın diğer bölümleri bu notun kapsamı dışındadır.
+Bu dosya, **Harita** penceresindeki **2B Atlas**, **3B Samanyolu**, **Güneş Sistemi**, **Gezegen Küreleri** ve **Galaksi Yüzeyi** sekmesinde kullanılan katalogların, dokuların, sayısal referansların ve görsellerin kaynaklarını, pinned sürümlerini ve yapılan değişiklikleri açıklar. Beş görünüm aynı Harita penceresinde bulunur; FITS araçları bu notun kapsamı dışındadır.
 
 ## Özet
 

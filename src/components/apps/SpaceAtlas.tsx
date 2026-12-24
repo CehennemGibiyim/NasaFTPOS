@@ -35,7 +35,18 @@ import {
 
 const CONTROL = "grid size-8 place-items-center rounded border border-white/20 bg-white/10 text-white shadow-sm hover:bg-white/20";
 
-type Mode = "solar" | "planets" | "galaxies";
+export type SpaceMode = "solar" | "planets" | "galaxies";
+
+type SpaceAtlasProps = {
+  /** Harita sekmesiyle eşzamanlı kullanılabilmesi için kontrollü mod. */
+  mode?: SpaceMode;
+  onModeChange?: (mode: SpaceMode) => void;
+  /** Arama alanı Harita başlığında tutulduğunda aynı state'i paylaşır. */
+  query?: string;
+  onQueryChange?: (query: string) => void;
+  /** Tek pencerede yinelenen sekme başlıklarını önlemek için. */
+  showHeader?: boolean;
+};
 
 function GlobeViewer({
   body,
@@ -201,13 +212,21 @@ function GalaxyViewer({
   );
 }
 
-export function SpaceAtlas() {
-  const [mode, setMode] = useState<Mode>("solar");
+export function SpaceAtlas({
+  mode: controlledMode,
+  onModeChange,
+  query: controlledQuery,
+  onQueryChange,
+  showHeader = true,
+}: SpaceAtlasProps = {}) {
+  const [internalMode, setInternalMode] = useState<SpaceMode>("solar");
+  const [internalQuery, setInternalQuery] = useState("");
+  const mode = controlledMode ?? internalMode;
+  const query = controlledQuery ?? internalQuery;
   const [bodyId, setBodyId] = useState("earth");
   const [galaxyId, setGalaxyId] = useState<"milkyway" | "andromeda">("milkyway");
   const [locationId, setLocationId] = useState<string | null>(null);
   const [surfacePoint, setSurfacePoint] = useState<SurfacePoint | null>(null);
-  const [query, setQuery] = useState("");
   const [spin, setSpin] = useState(false);
   const [gridVisible, setGridVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -218,11 +237,15 @@ export function SpaceAtlas() {
   const locations = useMemo(() => mode === "planets" && bodyId === "earth" ? filterEarthLocations(query) : [], [query, mode, bodyId]);
   const galaxies = useMemo(() => filterGalaxyViews(query), [query]);
 
+  const updateQuery = (value: string) => {
+    if (controlledQuery === undefined) setInternalQuery(value);
+    onQueryChange?.(value);
+  };
   const selectBody = (id: string) => {
     setBodyId(id);
     setLocationId(null);
     setSurfacePoint(null);
-    setQuery("");
+    updateQuery("");
     setSpin(false);
     setError(null);
   };
@@ -230,19 +253,20 @@ export function SpaceAtlas() {
     setBodyId("earth");
     setLocationId(id);
     setSurfacePoint(null);
-    setQuery("");
+    updateQuery("");
     setSpin(false);
     setError(null);
   };
   const selectGalaxy = (id: "milkyway" | "andromeda") => {
     setGalaxyId(id);
-    setQuery("");
+    updateQuery("");
     setSpin(false);
     setError(null);
   };
-  const changeMode = (next: Mode) => {
-    setMode(next);
-    setQuery("");
+  const changeMode = (next: SpaceMode) => {
+    if (controlledMode === undefined) setInternalMode(next);
+    onModeChange?.(next);
+    updateQuery("");
     setSpin(false);
     setError(null);
   };
@@ -253,6 +277,7 @@ export function SpaceAtlas() {
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#050914] text-white">
+      {showHeader && (
       <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-white/15 bg-[#101a2b] p-2">
         <div role="tablist" aria-label="Uzay atlası görünümü" className="flex min-w-0 flex-wrap gap-1 rounded-[3px] bg-black/25 p-1">
           <button type="button" role="tab" aria-selected={mode === "solar"} className={`flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-xs font-medium ${mode === "solar" ? "bg-petrol text-white" : "text-white/65 hover:bg-white/10"}`} onClick={() => changeMode("solar")}><Sun className="size-4" />Güneş Sistemi</button>
@@ -262,18 +287,18 @@ export function SpaceAtlas() {
         {mode !== "solar" && (
           <label className="relative min-w-44 flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-soft" />
-            <input type="search" className="field w-full bg-white pl-8 text-ink" style={{ paddingLeft: "2rem" }} aria-label="Uzay atlasında ara" placeholder={mode === "planets" ? "Gezegen veya şehir ara" : "Galaksi ara"} value={query} onChange={(event) => setQuery(event.target.value)} />
+            <input type="search" className="field w-full bg-white pl-8 text-ink" style={{ paddingLeft: "2rem" }} aria-label="Uzay atlasında ara" placeholder={mode === "planets" ? "Gezegen veya şehir ara" : "Galaksi ara"} value={query} onChange={(event) => updateQuery(event.target.value)} />
           </label>
         )}
       </header>
+      )}
 
       {mode === "solar" && (
         <SolarSystem onOpenGlobe={(id) => {
           setBodyId(id);
           setLocationId(null);
           setSurfacePoint(null);
-          setQuery("");
-          setMode("planets");
+          changeMode("planets");
         }} />
       )}
       <div className={`min-h-0 min-w-0 flex-1 flex-col @lg:flex-row ${mode === "solar" ? "hidden" : "flex"}`}>
