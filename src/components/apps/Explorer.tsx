@@ -192,7 +192,11 @@ export function Explorer({ start, setTitle }: { start: string; setTitle: (t: str
         {error && !data && <Problem text={error} path={path} retry={() => reload()} />}
         {data && !view.length && (
           <p className="p-4 text-sm text-soft">
-            {rows.length ? "Süzgece uyan öğe yok." : "Bu klasör boş."}
+            {rows.length
+              ? "Süzgece uyan öğe yok."
+              : data.source === "local"
+                ? "Bu klasör boş veya yerleşik arşiv kopyasında içerik bulunmuyor."
+                : "Bu klasör boş."}
           </p>
         )}
 

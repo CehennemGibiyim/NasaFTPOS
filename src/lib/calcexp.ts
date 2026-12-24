@@ -270,18 +270,21 @@ export function compileCalcExp(src: string): CompiledExpr {
         next();
         return compileCall(up, args);
       }
-      if (up === "PI") return () => Math.PI;
-      if (up === "NULL") return () => NaN;
-      if (up === "E") return () => Math.E;
-      if (up === "TRUE") return () => 1;
-      if (up === "FALSE") return () => 0;
       if (name === "#row" || up === "ROWNUM") return (_ctx, r) => r + 1;
       return (ctx) => {
+        // Bir FITS sütunu (örneğin sample.table.fits içindeki PI kanalı),
+        // matematik sabitiyle aynı ada sahip olabilir. Sütunlar sabitlerden
+        // önce çözümlenmelidir; aksi halde ftselect/ftcalc yanlış satır seçer.
         if (name in ctx) return ctx[name];
         const low = name.toLowerCase();
         for (const k of Object.keys(ctx)) {
           if (k.toLowerCase() === low) return ctx[k];
         }
+        if (up === "PI") return Math.PI;
+        if (up === "NULL") return NaN;
+        if (up === "E") return Math.E;
+        if (up === "TRUE") return 1;
+        if (up === "FALSE") return 0;
         throw new Error(`Bilinmeyen sütun veya değişken: ${name}`);
       };
     }

@@ -17,8 +17,10 @@ export type OutColumn = {
    * değerlendirmeleri için ilk öğeyi tutar; writer tüm öğeleri `elements`ten yazar.
    */
   elements?: (number | string | boolean)[];
-  /** Tek satırlık ham bayt dizisi (sıkıştırılmış FITS görüntüleri için). */
+  /** Tek satırlık ham bayt dizisi (geriye dönük ham tablo yazımı için). */
   rawData?: Uint8Array;
+  /** P/Q değişken dizi sütunlarında her satırın heap içindeki baytları. */
+  variableData?: Uint8Array[];
   tnull?: number;
   tzero?: number;
   tscal?: number;
@@ -44,7 +46,8 @@ export function formatCard(card: Card): string {
   } else if (card.k === "END") {
     line = "END".padEnd(80, " ");
   } else if (typeof card.v === "boolean") {
-    line = `${k}= ${(card.v ? "T" : "F").padEnd(20, " ")}${c}`;
+    // FITS logical değerleri 11–30. sütun aralığında sağa yaslanır.
+    line = `${k}= ${(card.v ? "T" : "F").padStart(20, " ")}${c}`;
   } else if (typeof card.v === "number") {
     const s = Number.isInteger(card.v) && Math.abs(card.v) < 1e14
       ? String(card.v)
@@ -100,40 +103,60 @@ export function removeCards(cards: Card[], keys: string[]): Card[] {
 // ---------------------------------------------------------------------------
 // Seaman, Pence & Rots (2000) FITS CHECKSUM / DATASUM algoritması
 // ---------------------------------------------------------------------------
-const COMPLEMENT_TABLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-";
-
 /** 32-bit big-endian kelimelerin 1'e tümleyen toplamı (FITS 4.0 standardı) */
 export function fitsAccumulate(buf: Uint8Array, start = 0, length = buf.length): number {
   let sum = 0;
+  const add = (word: number) => {
+    sum += word;
+    // Her adımda 33 bitin altında kalacak şekilde end-around carry uygulayın;
+    // böylece büyük dosyalarda JavaScript sayı hassasiyeti kaybolmaz.
+    while (sum > 0xffffffff) sum = (sum % 0x100000000) + Math.floor(sum / 0x100000000);
+  };
   const n = Math.floor(length / 4) * 4;
-  for (let i = start; i < start + n; i += 4) {
-    const w = ((buf[i] << 24) | (buf[i + 1] << 16) | (buf[i + 2] << 8) | buf[i + 3]) >>> 0;
-    sum = (sum + w) >>> 0;
-    // Taşma bitini en düşük bite ekle (end-around carry)
-    if (sum < w) sum = (sum + 1) >>> 0;
+  for (let i = 0; i < n; i += 4) {
+    const at = start + i;
+    add(((buf[at] << 24) | (buf[at + 1] << 16) | (buf[at + 2] << 8) | buf[at + 3]) >>> 0);
+  }
+  // Eksik baytları FITS veri akışında olduğu gibi sıfırla tamamla.
+  if (length % 4) {
+    let word = 0;
+    for (let j = 0; j < 4; j++) word = ((word << 8) | (buf[start + n + j] ?? 0)) >>> 0;
+    add(word);
   }
   return sum >>> 0;
 }
 
-/** 32-bit sağlama toplamını 16 karakterlik FITS CHECKSUM dizgesine kodlar */
-export function encodeFitsChecksum(sum: number, offset = 0): string {
-  const excludes = 0x3a6d; // Seaman/Pence/Rots tuzak karakter kontrolü (':', 'm')
-  const out = new Uint8Array(16);
+/** Seaman–Pence–Rots 16 karakterlik FITS CHECKSUM kodlaması. */
+export function encodeFitsChecksum(sum: number): string {
+  const excluded = new Set([0x3a, 0x3b, 0x3c, 0x3d, 0x3e, 0x3f, 0x40, 0x5b, 0x5c, 0x5d, 0x5e, 0x5f, 0x60]);
+  const encodeByte = (byte: number): number[] => {
+    const quotient = Math.floor(byte / 4) + 0x30;
+    const remainder = byte % 4;
+    const ch = [quotient + remainder, quotient, quotient, quotient];
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const x of excluded) {
+        for (const j of [0, 2]) {
+          if (ch[j] === x || ch[j + 1] === x) {
+            ch[j]++;
+            ch[j + 1]--;
+            changed = true;
+          }
+        }
+      }
+    }
+    return ch;
+  };
+  const aligned = new Array<number>(16);
   for (let i = 0; i < 4; i++) {
-    const byte = (sum >>> (24 - i * 8)) & 0xff;
-    const q = Math.floor(byte / 4) + offset;
-    const r = byte % 4;
-    out[i * 4] = COMPLEMENT_TABLE.charCodeAt(q);
-    out[i * 4 + 1] = COMPLEMENT_TABLE.charCodeAt(q);
-    out[i * 4 + 2] = COMPLEMENT_TABLE.charCodeAt(q);
-    out[i * 4 + 3] = COMPLEMENT_TABLE.charCodeAt(r * 16);
+    const byte = Math.floor((sum >>> 0) / 2 ** ((3 - i) * 8)) % 256;
+    const ch = encodeByte(byte);
+    for (let j = 0; j < 4; j++) aligned[4 * j + i] = ch[j];
   }
-  const s = String.fromCharCode(...out);
-  if (s.includes(":") || s.includes("m")) {
-    return encodeFitsChecksum(sum, offset + 1);
-  }
-  void excludes;
-  return s;
+  // Son baytın sözdizimsel hizalaması: bir karakter sağa kaydır.
+  const encoded = aligned.map((_, i) => aligned[(i + 15) % 16]);
+  return String.fromCharCode(...encoded);
 }
 
 /** HDU'nun CHECKSUM ve DATASUM kartlarını ekler */
@@ -153,9 +176,11 @@ export function addChecksumToHdu(cards: Card[], dataBlock: Uint8Array, isPrimary
   const hdrBlock = encodeHeaderBlock(withPh);
   const hdrSum = fitsAccumulate(hdrBlock);
   const dataSum = fitsAccumulate(dataBlock);
-  const total = (hdrSum + dataSum) >>> 0;
-  const comp = (isPrimary ? ~total : ~total) >>> 0;
+  let total = hdrSum + dataSum;
+  while (total > 0xffffffff) total = (total % 0x100000000) + Math.floor(total / 0x100000000);
+  const comp = (~total) >>> 0;
   const encoded = encodeFitsChecksum(comp);
+  void isPrimary;
   return setCard(withDs, "CHECKSUM", encoded, "HDU checksum updated by NasaFTPOS");
 }
 
@@ -232,23 +257,38 @@ export function makeImageHdu(
 }
 
 const FITS_TYPE_SIZE: Record<string, number> = {
-  L: 1, B: 1, I: 2, J: 4, K: 8, A: 1, E: 4, D: 8,
+  L: 1, B: 1, I: 2, J: 4, K: 8, A: 1, E: 4, D: 8, P: 8, Q: 16,
 };
 
 export function parseTform(form: string): { repeat: number; type: string; width: number } {
-  const m = /^(\d*)([LXBIJKAEDX])/.exec(form.trim().toUpperCase());
+  const m = /^(\d*)([LXBIJKAEDXPQ])/.exec(form.trim().toUpperCase());
   const repeat = m?.[1] ? Number(m[1]) : 1;
   const type = m?.[2] ?? "E";
+  // P/Q alanları sabit uzunluklu veri değil, heap offset ve uzunluk
+  // deskriptörleridir. 1PB => 8 bayt, 1QB => 16 bayt yer kaplar.
   const width = type === "X" ? Math.ceil(repeat / 8) : repeat * (FITS_TYPE_SIZE[type] ?? 4);
   return { repeat, type, width };
 }
 
 export function makeBinTable(extname: string, columns: OutColumn[], extraCards: Card[] = []): OutHdu {
-  const nrows = columns[0]?.rawData ? 1 : columns[0]?.data.length ?? 0;
+  const first = columns[0];
+  const nrows = first?.variableData?.length ?? (first?.rawData ? 1 : first?.data.length ?? 0);
   const parsed = columns.map((c) => ({ col: c, ...parseTform(c.form) }));
   const rowBytes = parsed.reduce((s, p) => s + p.width, 0);
-  const data = new Uint8Array(nrows * rowBytes);
+  for (const p of parsed) {
+    if ((p.type === "P" || p.type === "Q") && p.repeat !== 1)
+      throw new Error(`${p.col.name}: çok öğeli P/Q deskriptörleri desteklenmiyor.`);
+    if ((p.type === "P" || p.type === "Q") && !p.col.variableData)
+      throw new Error(`${p.col.name}: P/Q sütunu için variableData gerekli.`);
+  }
+  const fixedBytes = nrows * rowBytes;
+  const heapBytes = parsed.reduce(
+    (sum, p) => sum + (p.col.variableData ?? []).reduce((n, b) => n + b.length, 0),
+    0,
+  );
+  const data = new Uint8Array(fixedBytes + heapBytes);
   const dv = new DataView(data.buffer);
+  let heapOffset = 0;
 
   for (let r = 0; r < nrows; r++) {
     let off = r * rowBytes;
@@ -259,7 +299,20 @@ export function makeBinTable(extname: string, columns: OutColumn[], extraCards: 
         continue;
       }
       if (p.type === "P" || p.type === "Q") {
-        throw new Error(`${p.col.name}: değişken uzunluklu sütunlar bu yazıcıda desteklenmiyor.`);
+        const bytes = p.col.variableData![r] ?? new Uint8Array(0);
+        // FITS heap deskriptörü: uzunluk + heap'in başlangıcına göre offset.
+        // P 32-bit, Q 64-bit uzunluk/offset kullanır; ikisi de big-endian'dır.
+        if (p.type === "P") {
+          dv.setUint32(off, bytes.length, false);
+          dv.setUint32(off + 4, heapOffset, false);
+        } else {
+          dv.setBigUint64(off, BigInt(bytes.length), false);
+          dv.setBigUint64(off + 8, BigInt(heapOffset), false);
+        }
+        data.set(bytes, fixedBytes + heapOffset);
+        heapOffset += bytes.length;
+        off += p.width;
+        continue;
       }
       // `elements` vektör sütunlarının bütününü korur. Eski/tek değerli
       // girdilerde de satır başındaki değer yazılır; kalan öğeler sıfırdır.
@@ -307,7 +360,7 @@ export function makeBinTable(extname: string, columns: OutColumn[], extraCards: 
     { k: "NAXIS", v: 2, c: "2-dimensional binary table" },
     { k: "NAXIS1", v: rowBytes, c: "width of table in bytes" },
     { k: "NAXIS2", v: nrows, c: "number of rows in table" },
-    { k: "PCOUNT", v: 0, c: "size of special data area" },
+    { k: "PCOUNT", v: heapOffset, c: "size of special data area" },
     { k: "GCOUNT", v: 1, c: "one data group" },
     { k: "TFIELDS", v: columns.length, c: "number of fields in each row" },
   ];
@@ -366,7 +419,11 @@ export function serializeFits(hdus: OutHdu[], opts: { checksum?: boolean } = {})
 export function hduToOutHdu(f: Fits, hdu: Hdu): OutHdu {
   const bpp = Math.abs(Number(hdu.h.BITPIX) || 8) / 8;
   const totalElems = hdu.naxis.length ? hdu.naxis.reduce((a, b) => a * b, 1) : 0;
-  const dataBytes = totalElems * bpp;
+  // BINTABLE'daki PCOUNT, sabit satır alanından sonra gelen heap baytlarıdır.
+  // Görüntü kopyalarken heap'i atlamak değişken dizi verisini silently kaybeder.
+  const dataBytes = hdu.kind === "table" || hdu.kind === "ascii"
+    ? totalElems * bpp + Math.max(0, Number(hdu.h.PCOUNT) || 0)
+    : totalElems * bpp;
   const data =
     dataBytes > 0
       ? f.buf.slice(hdu.start, Math.min(f.buf.length, hdu.start + dataBytes))

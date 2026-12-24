@@ -26,11 +26,13 @@ export function About() {
         </p>
       </section>
       <section>
-        <h3 className="mb-1 font-cond text-lg font-semibold">Programlar gerçek mi?</h3>
+        <h3 className="mb-1 font-cond text-lg font-semibold">Programlar nasıl çalışıyor?</h3>
         <p>
-          Evet. CFITSIO, HEASoft ft* araçları, PIMMS, Viewing ve McCammon hesapları
-          TypeScript ile tarayıcınızda yerel olarak çalışır. Dosyalarınız bilgisayarınızdan çıkmaz; NASA'da program çalıştırılmaz.
-          XSPEC gibi büyük paketler bu statik sürümde yer almaz.
+          CFITSIO, HEASoft ft* araçları, PIMMS, Viewing ve McCammon hesaplarının tarayıcıdaki
+          TypeScript uygulamaları yerel olarak çalışır; dosyalarınız bilgisayarınızdan çıkmaz ve NASA&apos;da program çalıştırılmaz.
+          Yerleşik paketler tam NASA kaynak dağıtımı yerine küçük örnek arşivlerdir. Çok karolu GZIP_1
+          sıkıştırması desteklenir; Rice/HCOMPRESS/PLIO/GZIP_2 ve P/Q/X tablo düzenleme yolları bu statik sürümde sınırlıdır.
+          XSPEC gibi büyük paketler yer almaz.
         </p>
       </section>
       <section>

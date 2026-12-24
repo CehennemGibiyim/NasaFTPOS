@@ -54,6 +54,17 @@ const FILE_MAP: Record<string, string> = {
   "software/fitsio/c/README.txt": "data/text/cfitsio_README.txt",
   "software/lheasoft/release/src/heatools/README.txt": "data/text/software_tools_README.txt",
   "caldb/README.txt": "data/text/caldb_README.txt",
+  "fermi/README_FERMI": "data/text/README_FERMI",
+  "chandra/README_CHANDRA": "data/text/README_CHANDRA",
+  "swift/README_SWIFT": "data/text/README_SWIFT",
+  "xrism/README_XRISM": "data/text/README_XRISM",
+  "ixpe/README_IXPE": "data/text/README_IXPE",
+  "nicer/README_NICER": "data/text/README_NICER",
+  "xmm/README_XMM": "data/text/README_XMM",
+  "cosi/README_COSI": "data/text/README_COSI",
+  "software/ism_xsections/mccammon/xsctns.for": "data/text/xsctns.for",
+  "software/ism_xsections/mccammon/totlxs.for": "data/text/totlxs.for",
+  "software/ism_xsections/mccammon/sigism.for": "data/text/sigism.for",
   "heasarc/dbase/dump/heasarc_master.dat.gz": "data/text/heasarc_master.dat.gz",
   "heasarc/dbase/dump/heasarc_sao.dat.gz": "data/text/heasarc_sao.dat.gz",
   "heasarc/dbase/dump/heasarc_3xmm.dat": "data/text/heasarc_3xmm.dat",
@@ -148,12 +159,13 @@ export function bundledAssetUrl(archivePath: string): string | null {
 
 export function bundledMime(archivePath: string): string {
   const low = archivePath.toLowerCase();
+  const base = low.split("/").pop() ?? low;
   if (low.endsWith(".png")) return "image/png";
   if (low.endsWith(".gif")) return "image/gif";
   if (low.endsWith(".jpg") || low.endsWith(".jpeg")) return "image/jpeg";
   if (low.endsWith(".pdf")) return "application/pdf";
   if (low.endsWith(".html") || low.endsWith(".htm")) return "text/html; charset=utf-8";
-  if (low.endsWith(".txt") || low.endsWith(".dat") || low.endsWith(".db") || low.endsWith(".for") || low === "readme")
+  if (low.endsWith(".txt") || low.endsWith(".dat") || low.endsWith(".db") || low.endsWith(".for") || /^readme(?:[_.-]|$)/i.test(base))
     return "text/plain; charset=utf-8";
   return "application/octet-stream";
 }

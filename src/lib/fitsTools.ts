@@ -1,7 +1,7 @@
 /**
- * 24 NASA HEASARC FTOOLS / CFITSIO / XPI-APE programının eksiksiz, yerel TypeScript uygulaması.
+ * NASA HEASARC FTOOLS / CFITSIO / XPI-APE programlarının yerel TypeScript uygulamaları.
  * Gerçek FITS 4.0 ikili okuma/yazma, süzme, hesaplama, sıralama, birleştirme, görüntüleme,
- * başlık düzenleme, CHECKSUM/DATASUM, doğrulama, karşılaştırma, GZIP_1 karo sıkıştırma ve APE parametreleri.
+ * başlık düzenleme, CHECKSUM/DATASUM, doğrulama, karşılaştırma, çok karolu GZIP_1 ve APE parametreleri.
  */
 import { gzipSync, gunzipSync } from "fflate";
 import { compileCalcExp, type ExprVal } from "./calcexp";
@@ -433,6 +433,82 @@ function paddedHduData(fits: Fits, hdu: Hdu): Uint8Array {
 // ---------------------------------------------------------------------------
 // FTPACK / FUNPACK — Gerçek GZIP_1 karo sıkıştırma (.fz)
 // ---------------------------------------------------------------------------
+type TileInfo = {
+  coords: number[];
+  actual: number[];
+  stride: number[];
+  tile: number[];
+  bpp: number;
+  outerCount: number;
+  copyBytes: number;
+};
+
+function tileCount(naxis: number[], tile: number[]): number {
+  return naxis.reduce((n, size, i) => n * Math.ceil(size / tile[i]), 1);
+}
+
+function tileInfo(naxis: number[], tile: number[], bitpix: number, index: number): TileInfo {
+  const tilesPerAxis = naxis.map((n, i) => Math.ceil(n / tile[i]));
+  const coords = new Array<number>(naxis.length);
+  let rem = index;
+  for (let i = 0; i < naxis.length; i++) {
+    coords[i] = rem % tilesPerAxis[i];
+    rem = Math.floor(rem / tilesPerAxis[i]);
+  }
+  const actual = naxis.map((n, i) => Math.min(tile[i], n - coords[i] * tile[i]));
+  const stride = new Array<number>(naxis.length);
+  stride[0] = 1;
+  for (let i = 1; i < naxis.length; i++) stride[i] = stride[i - 1] * naxis[i - 1];
+  const bpp = Math.abs(bitpix) / 8;
+  return {
+    coords,
+    actual,
+    stride,
+    tile,
+    bpp,
+    outerCount: actual.slice(1).reduce((n, x) => n * x, 1),
+    copyBytes: actual[0] * bpp,
+  };
+}
+
+/** Bir karodaki eksen-1 ardışık parçalarını ham FITS baytlarına ayırır. */
+function readTile(raw: Uint8Array, naxis: number[], tile: number[], bitpix: number, index: number): Uint8Array {
+  const info = tileInfo(naxis, tile, bitpix, index);
+  const out = new Uint8Array(info.outerCount * info.copyBytes);
+  for (let outer = 0; outer < info.outerCount; outer++) {
+    let rem = outer;
+    let base = info.coords[0] * info.tile[0];
+    for (let axis = 1; axis < naxis.length; axis++) {
+      const local = rem % info.actual[axis];
+      rem = Math.floor(rem / info.actual[axis]);
+      base += (info.coords[axis] * info.tile[axis] + local) * info.stride[axis];
+    }
+    const source = base * info.bpp;
+    if (source + info.copyBytes > raw.length) throw new Error("Görüntü karo verisi eksik.");
+    out.set(raw.subarray(source, source + info.copyBytes), outer * info.copyBytes);
+  }
+  return out;
+}
+
+/** Açılan karo baytlarını özgün görüntü dizilimine yerleştirir. */
+function writeTile(out: Uint8Array, raw: Uint8Array, naxis: number[], tile: number[], bitpix: number, index: number): void {
+  const info = tileInfo(naxis, tile, bitpix, index);
+  for (let outer = 0; outer < info.outerCount; outer++) {
+    let rem = outer;
+    let base = info.coords[0] * info.tile[0];
+    for (let axis = 1; axis < naxis.length; axis++) {
+      const local = rem % info.actual[axis];
+      rem = Math.floor(rem / info.actual[axis]);
+      base += (info.coords[axis] * info.tile[axis] + local) * info.stride[axis];
+    }
+    const target = base * info.bpp;
+    const source = outer * info.copyBytes;
+    if (target + info.copyBytes > out.length || source + info.copyBytes > raw.length)
+      throw new Error("Açılacak karo boyutu görüntüyle uyuşmuyor.");
+    out.set(raw.subarray(source, source + info.copyBytes), target);
+  }
+}
+
 function runFpack(args: string[], cwd: string, ctx: ToolContext): ToolRunOutput {
   const { flags, pos } = parseKvArgs(args);
   const verbose = flags.includes("-v");
@@ -440,56 +516,61 @@ function runFpack(args: string[], cwd: string, ctx: ToolContext): ToolRunOutput 
   const oIdx = flags.indexOf("-O");
   if (oIdx >= 0 && flags[oIdx + 1]) outArg = flags[oIdx + 1];
   const inArg = pos[0];
-  if (!inArg) throw new Error("Kullanım: fpack [-r|-g|-h|-p] [-v] <girdi.fits>");
+  if (!inArg) throw new Error("Kullanım: fpack [-g] [-v] <girdi.fits>");
+  if (flags.some((f) => ["-r", "-h", "-p"].includes(f)))
+    throw new Error("RICE_1, HCOMPRESS_1 ve PLIO_1 bu statik sürümde desteklenmiyor; varsayılan GZIP_1 kullanın.");
   const { fits, abs } = loadFitsFile(ctx, cwd, inArg);
 
   const outHdus: OutHdu[] = [];
-  const alg = flags.includes("-r")
-    ? "RICE_1"
-    : flags.includes("-h")
-      ? "HCOMPRESS_1"
-      : flags.includes("-p")
-        ? "PLIO_1"
-        : "GZIP_1";
-
   let origBytes = 0;
-  let compBytes = 0;
 
   fits.hdus.forEach((hdu, idx) => {
     const out = hduToOutHdu(fits, hdu);
     origBytes += out.data.length;
     if (hdu.kind === "image") {
-      // Görüntüyü gerçek GZIP sıkıştırmasıyla BINTABLE biçiminde (.fz) sakla
-      const rawPix = extractImagePixels(fits, hdu);
-      const rawData = out.data;
-      const gz = gzipSync(rawData, { level: 6 });
+      // Varsayılan CFITSIO yerleşimi: eksen 1 tam satır, diğer eksenlerde
+      // birer piksel. Her karo ayrı gzip akışı ve P sütunu satırı olur.
+      const bitpix = Number(hdu.h.BITPIX) || -32;
+      const naxis = hdu.naxis;
+      if (naxis.reduce((a, b) => a * b, 1) > 36_000_000)
+        throw new Error("Bu görüntü tarayıcıda sıkıştırmak için çok büyük.");
+      const tile = naxis.map((n, i) => (i === 0 ? n : 1));
+      const count = tileCount(naxis, tile);
+      const compressedTiles = Array.from({ length: count }, (_, row) =>
+        gzipSync(readTile(out.data, naxis, tile, bitpix, row), { level: 6 }),
+      );
+      const copiedCards = hdu.cards.filter(
+        (c) =>
+          !/^(SIMPLE|XTENSION|BITPIX|NAXIS\d*|PCOUNT|GCOUNT|EXTEND|END|EXTNAME|CHECKSUM|DATASUM|Z\w+)$/.test(c.k),
+      );
       const table = makeBinTable(
         idx === 0 ? "COMPRESSED_IMAGE" : hdu.name,
-        [
-          { name: "COMPRESSED_DATA", form: `${gz.length}B`, data: [0], rawData: gz },
-        ],
+        [{
+          name: "COMPRESSED_DATA",
+          form: "1PB",
+          data: compressedTiles.map(() => 0),
+          variableData: compressedTiles,
+        }],
         [
           { k: "ZIMAGE", v: true, c: "compressed FITS image" },
-          { k: "ZCMPTYPE", v: alg, c: "compression algorithm" },
-          { k: "ZGZIPPED", v: true, c: "payload gzip-compressed (GZIP_1)" },
-          { k: "ZBITPIX", v: Number(hdu.h.BITPIX) || -32, c: "original BITPIX" },
-          { k: "ZNAXIS", v: hdu.naxis.length, c: "original NAXIS" },
-          ...hdu.naxis.map((n, i): Card => ({ k: `ZNAXIS${i + 1}`, v: n, c: "" })),
-          { k: "ZTILE1", v: rawPix.w, c: "tile width" },
-          { k: "ZTILE2", v: rawPix.h, c: "tile height" },
-          ...hdu.cards.filter((c) => !/^(SIMPLE|XTENSION|BITPIX|NAXIS\d*|PCOUNT|GCOUNT|EXTEND|END)$/.test(c.k)),
+          { k: "ZCMPTYPE", v: "GZIP_1", c: "compression algorithm" },
+          { k: "ZBITPIX", v: bitpix, c: "original BITPIX" },
+          { k: "ZNAXIS", v: naxis.length, c: "original NAXIS" },
+          ...naxis.map((n, i): Card => ({ k: `ZNAXIS${i + 1}`, v: n, c: "" })),
+          ...tile.map((n, i): Card => ({ k: `ZTILE${i + 1}`, v: n, c: "row-by-row compression tile" })),
+          ...(idx === 0 ? [{ k: "ZSIMPLE", v: true, c: "conforms to FITS standard" } as Card] : []),
+          { k: "ZTENSION", v: "IMAGE", c: "compressed image extension" },
+          ...copiedCards,
         ],
       );
-      compBytes += table.data.length;
       outHdus.push(table);
     } else {
-      compBytes += out.data.length;
       outHdus.push(out);
     }
   });
 
   if (fits.hdus[0]?.kind === "image") {
-    // FITS standardına göre birincil HDU boş olur, sıkıştırılmış görüntü ilk uzantıya taşınır
+    // FITS standardına göre birincil HDU boş olur, sıkıştırılmış görüntü ilk uzantıya taşınır.
     outHdus.unshift(makeEmptyPrimary());
   }
 
@@ -499,15 +580,13 @@ function runFpack(args: string[], cwd: string, ctx: ToolContext): ToolRunOutput 
   const target = outTargetPath(cwd, outName, []);
 
   const lines = [
-    `fpack — FITS Tile Image Compression (GZIP_1)`,
+    `fpack — FITS Tile Image Compression (GZIP_1, satır bazlı karo)`,
     `Girdi: ${abs}`,
-    `Yöntem: ${alg}`,
+    `Yöntem: GZIP_1 / değişken uzunluklu COMPRESSED_DATA`,
     `Çıktı: /home/${target.diskName}`,
     `Ham veri: ${origBytes} B -> Sıkıştırılmış: ${outBytes.length} B (kazanç: ${(origBytes / Math.max(1, outBytes.length)).toFixed(2)}x)`,
   ];
-  if (verbose) {
-    lines.push(`  HDU sayısı: ${fits.hdus.length}, CHECKSUM/DATASUM eklendi.`);
-  }
+  if (verbose) lines.push(`  HDU sayısı: ${fits.hdus.length}, CHECKSUM/DATASUM eklendi.`);
   return {
     code: 0,
     stdout: lines.join("\n") + "\n",
@@ -515,6 +594,23 @@ function runFpack(args: string[], cwd: string, ctx: ToolContext): ToolRunOutput 
     outFiles: [{ path: target.abs, data: outBytes }],
     pfiles: ctx.pfiles,
   };
+}
+
+/** P/Q deskriptöründen heap içindeki değişken dizi baytlarını oku. */
+function readVariableColumn(fits: Fits, hdu: Hdu, col: Hdu["columns"][number], row = 0): Uint8Array {
+  if (col.type !== "P" && col.type !== "Q") throw new Error(`${col.name}: değişken dizi sütunu değil.`);
+  const desc = hdu.start + row * hdu.naxis[0] + col.offset;
+  const declaredRows = Number(hdu.h.NAXIS2 ?? hdu.rows) || hdu.rows;
+  const explicitHeap = Number(hdu.h.THEAP);
+  const heapStart = hdu.start + (Number.isFinite(explicitHeap) && explicitHeap > 0
+    ? explicitHeap
+    : hdu.naxis[0] * declaredRows);
+  const length = col.type === "P" ? fits.view.getUint32(desc, false) : Number(fits.view.getBigUint64(desc, false));
+  const offset = col.type === "P" ? fits.view.getUint32(desc + 4, false) : Number(fits.view.getBigUint64(desc + 8, false));
+  const start = heapStart + offset;
+  if (!Number.isSafeInteger(length) || !Number.isSafeInteger(offset) || start + length > fits.buf.length)
+    throw new Error(`${col.name}: değişken dizi verisi eksik veya bozuk.`);
+  return fits.buf.slice(start, start + length);
 }
 
 function runFunpack(args: string[], cwd: string, ctx: ToolContext): ToolRunOutput {
@@ -529,35 +625,89 @@ function runFunpack(args: string[], cwd: string, ctx: ToolContext): ToolRunOutpu
 
   const outHdus: OutHdu[] = [];
   let unpackedCount = 0;
+  const firstCompressed = fits.hdus[1]?.h.ZIMAGE === true ? fits.hdus[1] : undefined;
+  const skipEmptyPrimary =
+    fits.hdus[0]?.kind === "empty" &&
+    !!firstCompressed &&
+    (firstCompressed.h.ZSIMPLE === true || firstCompressed.name === "COMPRESSED_IMAGE");
 
   fits.hdus.forEach((hdu, idx) => {
+    if (idx === 0 && skipEmptyPrimary) return;
     if (hdu.h.ZIMAGE === true && hdu.kind === "table") {
-      const col = hdu.columns[0];
-      const dataStart = hdu.start + col.offset;
-      if (dataStart + col.width > fits.buf.length) throw new Error("Sıkıştırılmış görüntü verisi eksik.");
-      const rawColBytes = fits.buf.slice(dataStart, dataStart + col.width);
-      // TFORM'daki bayt sayısı dolgu baytlarından ayrıdır; sondaki sıfırları kırmayın.
-      const rawImgData = hdu.h.ZGZIPPED === true ? gunzipSync(rawColBytes) : rawColBytes;
+      const algorithm = String(hdu.h.ZCMPTYPE ?? "").trim().toUpperCase();
+      if (algorithm && algorithm !== "GZIP_1" && hdu.h.ZGZIPPED !== true)
+        throw new Error(`${algorithm} sıkıştırma bu statik sürümde desteklenmiyor; GZIP_1 dosyası kullanın.`);
       const bitpix = Number(hdu.h.ZBITPIX) || -32;
       const naxis = Array.from({ length: Number(hdu.h.ZNAXIS) || 2 }, (_, i) => Number(hdu.h[`ZNAXIS${i + 1}`]) || 1);
-      const isPrimary = outHdus.length === 0 && fits.hdus[0]?.kind === "empty";
-      if (isPrimary) outHdus.pop();
-      const extra = hdu.cards.filter((c) => !/^(XTENSION|BITPIX|NAXIS\d*|PCOUNT|GCOUNT|TFIELDS|EXTNAME|ZIMAGE|ZCMPTYPE|ZGZIPPED|ZBITPIX|ZNAXIS\d*|ZTILE\d+|CHECKSUM|DATASUM|TTYPE\d+|TFORM\d+)$/.test(c.k));
+      const bpp = Math.abs(bitpix) / 8;
+      if (!Number.isInteger(bpp) || bpp <= 0 || naxis.some((n) => !Number.isInteger(n) || n <= 0))
+        throw new Error("Sıkıştırılmış görüntünün ZBITPIX/ZNAXIS başlıkları geçersiz.");
+      const totalPixels = naxis.reduce((a, b) => a * b, 1);
+      if (totalPixels > 36_000_000) throw new Error("Bu görüntü tarayıcıda açmak için çok büyük.");
+      const tile = naxis.map((n, i) => {
+        const value = Number(hdu.h[`ZTILE${i + 1}`]);
+        return Number.isFinite(value) && value > 0 ? value : i === 0 ? n : 1;
+      });
+      if (tile.some((n) => !Number.isInteger(n) || n <= 0))
+        throw new Error("ZTILE başlıkları pozitif tam sayı olmalı.");
+      const count = tileCount(naxis, tile);
+      if (hdu.rows !== count)
+        throw new Error(`Karo satırı sayısı uyuşmuyor: ${hdu.rows} / ${count}.`);
+      const expectedBytes = totalPixels * bpp;
+      const col = hdu.columns.find((c) => c.name.toUpperCase() === "COMPRESSED_DATA") ?? hdu.columns[0];
+      if (!col) throw new Error("Sıkıştırılmış görüntüde COMPRESSED_DATA sütunu bulunamadı.");
+      let rawImgData: Uint8Array;
+      if (col.type === "P" || col.type === "Q") {
+        rawImgData = new Uint8Array(expectedBytes);
+        const fallback = hdu.columns.find((c) => c.name.toUpperCase() === "UNCOMPRESSED_DATA");
+        const gzipFallback = hdu.columns.find((c) => c.name.toUpperCase() === "GZIP_COMPRESSED_DATA");
+        for (let row = 0; row < count; row++) {
+          const compressed = readVariableColumn(fits, hdu, col, row);
+          let tileBytes: Uint8Array;
+          if (compressed.length) {
+            tileBytes = algorithm === "GZIP_1" || hdu.h.ZGZIPPED === true ? gunzipSync(compressed) : compressed;
+          } else if (fallback) {
+            tileBytes = readVariableColumn(fits, hdu, fallback, row);
+          } else if (gzipFallback) {
+            tileBytes = gunzipSync(readVariableColumn(fits, hdu, gzipFallback, row));
+          } else {
+            throw new Error("Sıkıştırılmamış karo verisi bulunamadı.");
+          }
+          const info = tileInfo(naxis, tile, bitpix, row);
+          if (tileBytes.length !== info.outerCount * info.copyBytes)
+            throw new Error(`Karo ${row + 1} boyutu beklenenden farklı: ${tileBytes.length} bayt.`);
+          writeTile(rawImgData, tileBytes, naxis, tile, bitpix, row);
+        }
+      } else {
+        if (count !== 1) throw new Error("Sabit genişlikli eski karo biçimi çok karolu dosyalarda desteklenmiyor.");
+        // Eski NasaFTPOS sürümlerinin tek satırlık ham B sütunu biçimi.
+        const dataStart = hdu.start + col.offset;
+        if (dataStart + col.width > fits.buf.length) throw new Error("Sıkıştırılmış görüntü verisi eksik.");
+        const rawColBytes = fits.buf.slice(dataStart, dataStart + col.width);
+        rawImgData = algorithm === "GZIP_1" || hdu.h.ZGZIPPED === true ? gunzipSync(rawColBytes) : rawColBytes;
+      }
+      if (rawImgData.length !== expectedBytes)
+        throw new Error(`Açılacak görüntü boyutu beklenenden farklı: ${rawImgData.length} / ${expectedBytes} bayt.`);
+      const isPrimary = hdu.h.ZSIMPLE === true || (skipEmptyPrimary && idx === 1 && hdu.name === "COMPRESSED_IMAGE");
+      const extra = hdu.cards.filter(
+        (c) =>
+          !/^(XTENSION|BITPIX|NAXIS\d*|PCOUNT|GCOUNT|TFIELDS|EXTNAME|Z\w+|CHECKSUM|DATASUM|TTYPE\d+|TFORM\d+|TUNIT\d+|TNULL\d+|TZERO\d+|TSCAL\d+)$/.test(c.k),
+      );
       const rawOut: OutHdu = makeImageHdu(naxis, new Uint8Array(0), bitpix, {
         primary: isPrimary,
-        extname: hdu.name === "COMPRESSED_IMAGE" ? undefined : hdu.name,
+        extname: isPrimary ? undefined : hdu.name,
         extraCards: extra,
       });
       rawOut.data = rawImgData;
       rawOut.dataBytes = rawImgData.length;
       outHdus.push(rawOut);
       unpackedCount++;
-    } else if (!(idx === 0 && hdu.kind === "empty" && fits.hdus[1]?.h.ZIMAGE === true)) {
+    } else {
       outHdus.push(hduToOutHdu(fits, hdu));
     }
   });
 
-  if (!outHdus.length) throw new Error("Dosyada sıkıştırılmış FITS görüntüsü bulunamadı.");
+  if (!unpackedCount) throw new Error("Dosyada sıkıştırılmış FITS görüntüsü bulunamadı.");
   const stem = hit.abs.slice(hit.abs.lastIndexOf("/") + 1).replace(/\.(fz|fits?|fts)$/i, "");
   const outName = (outArg || `${stem}.fits`).replace(/^!/, "").replace(/^.*\//, "");
   const outBytes = serializeFits(outHdus, { checksum: true });
@@ -565,7 +715,7 @@ function runFunpack(args: string[], cwd: string, ctx: ToolContext): ToolRunOutpu
 
   return {
     code: 0,
-    stdout: `funpack — FITS Tile Decompression\nGirdi: ${hit.abs}\nAçılan görüntü: ${unpackedCount}\nÇıktı: /home/${target.diskName} (${outBytes.length} B)\n`,
+    stdout: `funpack — FITS Tile Decompression (GZIP_1)\nGirdi: ${hit.abs}\nAçılan görüntü: ${unpackedCount}\nÇıktı: /home/${target.diskName} (${outBytes.length} B)\n`,
     stderr: "",
     outFiles: [{ path: target.abs, data: outBytes }],
     pfiles: ctx.pfiles,
@@ -1208,7 +1358,7 @@ export function runFitsTool(prog: string, ctx: ToolContext): ToolRunOutput {
       const hduIdx = fits.hdus.findIndex((h) => h.kind === "image");
       if (hduIdx < 0) throw new Error("Dosyada görüntü HDU'su bulunamadı.");
       if (outSpec.compress) {
-        // [compress], gerçek GZIP_1 tile çıktısı üretir; sahte başlık eklemez.
+        // [compress], standart değişken dizili çok karolu GZIP_1 çıktısı üretir.
         const cleanOut = `${outArg.startsWith("!") ? "!" : ""}${outSpec.cleanPath}`;
         const result = runFpack(["-g", "-O", cleanOut, inArg], cwd, ctx);
         return { ...result, stdout: result.stdout.replace(/^fpack/, "imcopy") };

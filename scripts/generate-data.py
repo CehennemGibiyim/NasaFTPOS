@@ -1113,6 +1113,26 @@ ROSAT, Suzaku ve INTEGRAL aletlerinin tepki, etkin alan ve kalibrasyon
 dosyalarını içerir.
 """)
 
+# Dizin ağacındaki her metin dosyasının statik bir karşılığı olsun. Bu
+# dosyalar canlı NASA arşivinin tamamı değildir; NasaFTPOS'un yerleşik,
+# çevrimdışı kullanılabilen kısa görev özetleridir.
+for mission in ["FERMI", "CHANDRA", "SWIFT", "XRISM", "IXPE", "NICER", "XMM", "COSI"]:
+    wtxt(f"README_{mission}", f"""NasaFTPOS yerleşik görev özeti: {mission}
+========================================
+Bu dosya, statik arşiv gezintisinde görev klasörünün kısa tanıtımını
+sağlar. Tam NASA görev belgesi için canlı HEASARC arşivine veya NASA'nın
+özgün görev sayfasına başvurabilirsiniz.
+
+Görev klasörü: {mission.lower()}/
+""")
+for source_name in ["xsctns.for", "totlxs.for", "sigism.for"]:
+    wtxt(source_name, f"""NasaFTPOS yerleşik kaynak özeti: {source_name}
+==========================================
+McCammon yıldızlararası soğurma kesitleri hesabının statik arşivdeki
+kaynak dosyası için kısa özet. Tam Fortran kaynağı NASA HEASARC'tan
+alınabilir; bu özet çevrimdışı metin önizlemesi sağlar.
+""")
+
 # Gerçek astronomik katalog dökümleri
 wtxt("heasarc_master.dat", """# HEASARC Master Katalog Listesi (heasarc_master)
 # name                 | mission  | entries  | description
@@ -1530,6 +1550,13 @@ ARCHIVE_INDEX = {
     "cosi/": [d("data", "2026-04-17 13:24"), fl("README_COSI", "2026-04-17 13:20", 1540)],
 }
 
+# Bir dizin bağlantısı listede varsa, o dizinin statik karşılığı da bulunmalı.
+# Boş görünen görev/kaynak klasörleri hata yerine boş liste gösterir.
+for _parent, _entries in list(ARCHIVE_INDEX.items()):
+    for _entry in _entries:
+        if _entry["d"]:
+            ARCHIVE_INDEX.setdefault(_parent + _entry["n"] + "/", [])
+
 with open(os.path.join(DATA, "archive-index.json"), "w", encoding="utf-8") as f:
     json.dump({"generatedAt": "2026-12-24T09:45:00Z", "dirs": ARCHIVE_INDEX}, f, ensure_ascii=False)
 
@@ -1653,6 +1680,10 @@ LOCAL_FILES = {
     "software/lheasoft/release/src/heatools/README.txt": "data/text/software_tools_README.txt",
     "caldb/README.txt": "data/text/caldb_README.txt",
 }
+for mission in ["FERMI", "CHANDRA", "SWIFT", "XRISM", "IXPE", "NICER", "XMM", "COSI"]:
+    LOCAL_FILES[f"{mission.lower()}/README_{mission}"] = f"data/text/README_{mission}"
+for source_name in ["xsctns.for", "totlxs.for", "sigism.for"]:
+    LOCAL_FILES[f"software/ism_xsections/mccammon/{source_name}"] = f"data/text/{source_name}"
 for name in ["heasarc_master.dat.gz", "heasarc_sao.dat.gz", "heasarc_3xmm.dat", "heasarc_chanmaster.dat", "heasarc_fermigbrst.dat"]:
     LOCAL_FILES[f"heasarc/dbase/dump/{name}"] = f"data/text/{name}"
 for name in ["master_par.dat", "sao_par.dat", "chanmaster_par.dat", "fermigbrst_par.dat"]:
