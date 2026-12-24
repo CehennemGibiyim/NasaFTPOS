@@ -5,6 +5,7 @@ export type AppId =
   | "control"
   | "explorer"
   | "gallery"
+  | "skyMap"
   | "missions"
   | "search"
   | "terminal"

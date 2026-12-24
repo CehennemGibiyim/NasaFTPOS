@@ -4,6 +4,7 @@ import {
   Database,
   FolderOpen,
   Gauge,
+  Globe,
   HardDrive,
   Images,
   Info,
@@ -47,6 +48,7 @@ import { DiskApp } from "./apps/DiskApp";
 import { PackageApp } from "./apps/PackageApp";
 import { Monitor } from "./apps/Monitor";
 import { ScanApp } from "./apps/ScanApp";
+import { SkyMap } from "./apps/SkyMap";
 import { Catalogs } from "./apps/Catalogs";
 import { WebApp } from "./apps/WebApp";
 import { programOf } from "@/lib/programs";
@@ -58,6 +60,7 @@ const LAUNCHERS: { app: AppId; label: string; icon: LucideIcon }[] = [
   { app: "programs", label: "Programlar", icon: Package },
   { app: "disk", label: "Diskim", icon: HardDrive },
   { app: "gallery", label: "Galeri", icon: Images },
+  { app: "skyMap", label: "Harita", icon: Globe },
   { app: "missions", label: "Görevler", icon: Orbit },
   { app: "search", label: "Ara", icon: Search },
   { app: "terminal", label: "Terminal", icon: SquareTerminal },
@@ -70,6 +73,7 @@ const SPEC: Record<AppId, { title: string; w: number; h: number; single?: boolea
   control: { title: "Kontrol Paneli", w: 760, h: 600, single: true },
   explorer: { title: "Dosyalar", w: 720, h: 520 },
   gallery: { title: "Galeri", w: 900, h: 620, single: true },
+  skyMap: { title: "Gökyüzü Haritası", w: 1100, h: 700, single: true },
   missions: { title: "Görevler", w: 860, h: 600, single: true },
   search: { title: "Ara", w: 640, h: 500, single: true },
   terminal: { title: "Terminal", w: 700, h: 440, single: true },
@@ -191,6 +195,7 @@ const AppHost = memo(function AppHost({
     case "control": return <ControlPanel />;
     case "explorer": return <Explorer start={path} setTitle={setTitle} />;
     case "gallery": return <Gallery />;
+    case "skyMap": return <SkyMap />;
     case "missions": return <Missions />;
     case "search": return <SearchApp />;
     case "terminal": return <Terminal start={props.prog} />;

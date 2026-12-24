@@ -16,6 +16,7 @@ NasaFTPOS, NASA HEASARC FTP arşivini tarayıcıda gezen; FITS dosyalarını inc
 - Yerel sanal disk ve tarayıcı içi kalıcı depolama
 - PIMMS, Viewing, McCammon hesaplamaları ve seçili `ft*`/CFITSIO araçları
 - Satır bazlı, çok karolu, kayıpsız **GZIP_1** ile `fpack` / `funpack`
+- 2B gökyüzü atlası ve 3B Samanyolu haritası (offline demo katalog, pan/zoom ve kamera kontrolleri)
 - Statik GitHub Pages dağıtımı; arka uç API'si gerekmez
 
 ## Yerel çalıştırma
@@ -73,6 +74,7 @@ Bu proje tam CFITSIO veya HEASoft değildir. Aşağıdaki durumlar desteklenmez 
 - Çok büyük dosyalar tarayıcının bellek sınırlarına tabidir.
 - Canlı HEASARC erişimi ağ ve CORS/proxy koşullarına bağlıdır; yerleşik arşiv çevrimdışı fallback sağlar.
 - Yerleşik paketler küçük örnek arşivlerdir; yeni README/Fortran metinleri de tam NASA belgeleri değil, yerel kısa özetlerdir.
+- Harita kataloğu küçük bir demo verisidir; koordinatlar yuvarlanmıştır. 3B Samanyolu modeli temsili ölçekte olup bilimsel mesafe haritası değildir.
 
 ## Proje yapısı
 
@@ -81,6 +83,8 @@ src/                         React, TypeScript ve tarayıcı uygulama kodu
 src/lib/fits.ts              FITS okuma
 src/lib/fitsWrite.ts         FITS yazma, heap ve sağlama toplamları
 src/lib/fitsTools.ts         ft* araçları ve GZIP_1 fpack/funpack
+src/lib/skyMap.ts            Offline gökyüzü kataloğu ve koordinat yardımcıları
+src/components/apps/SkyMap.tsx 2B atlas / 3B Samanyolu harita penceresi
 public/data/                 Yerleşik arşiv, örnek FITS ve metin varlıkları
 public/programs/help/        Program yardım sayfaları
 scripts/generate-data.py     Statik arşiv varlıklarını üretir
