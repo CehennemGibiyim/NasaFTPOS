@@ -17,6 +17,9 @@ NasaFTPOS, NASA HEASARC FTP arşivini tarayıcıda gezen; FITS dosyalarını inc
 - PIMMS, Viewing, McCammon hesaplamaları ve seçili `ft*`/CFITSIO araçları
 - Satır bazlı, çok karolu, kayıpsız **GZIP_1** ile `fpack` / `funpack`
 - 2B gökyüzü atlası ve Three.js/WebGL 3B Samanyolu haritası (HYG v4.1 + OpenNGC offline katalog, arama, nesne detayları, pan/zoom ve kamera kontrolleri)
+- **Güneş Sistemi:** merkezdeki Güneş, sekiz gezegenin yörüngeleri, offline doku haritaları, atmosfer/bulut/halka katmanları, Dünya gece ışıkları, simülasyon ve şematik iç yapı bilgisi
+- **Gezegen Küreleri:** sekiz gezegen + Ay için offline doku haritaları; Earth day/night/cloud katmanları, Satürn halkası, enlem/boylam ızgarası ve şehir konuma uçuşu
+- **Galaksi Yüzeyi:** CC BY 4.0 koşullarıyla Samanyolu sanatçı haritası ve Andromeda gözlem görüntüsü üzerinde orbit/zoom incelemesi
 - Statik GitHub Pages dağıtımı; arka uç API'si gerekmez
 
 ## Yerel çalıştırma
@@ -52,7 +55,7 @@ Pages henüz etkin değilse Actions'ta `configure-pages` adımında hata alınab
 
 ## Kullanım
 
-Uygulamada **Dosyalar**, **Programlar**, **Terminal**, **Galeri** ve **Hakkında** bölümleri bulunur. Arşivdeki örnekleri veya sanal diskteki dosyaları kullanabilirsiniz.
+Uygulamada **Dosyalar**, **Programlar**, **Terminal**, **Galeri** ve **Hakkında** bölümleri bulunur. Arşivdeki örnekleri veya sanal diskteki dosyaları kullanabilirsiniz. **Gezegenler** başlatıcısı varsayılan olarak entegre **Güneş Sistemi** modelini açar; **Gezegen Küreleri** ve **Galaksi Yüzeyi** sekmeleri önceki inceleme araçlarını korur. **Harita** başlatıcısı mevcut HYG/OpenNGC atlasını değiştirmeden korur.
 
 Terminal örnekleri:
 
@@ -75,6 +78,7 @@ Bu proje tam CFITSIO veya HEASoft değildir. Aşağıdaki durumlar desteklenmez 
 - Canlı HEASARC erişimi ağ ve CORS/proxy koşullarına bağlıdır; yerleşik arşiv çevrimdışı fallback sağlar.
 - Yerleşik paketler küçük örnek arşivlerdir; yeni README/Fortran metinleri de tam NASA belgeleri değil, yerel kısa özetlerdir.
 - Harita kataloğu HYG v4.1 ve OpenNGC'den üretilmiş pinned offline alt kümeleridir. 3B yıldızlar doğrusal mesafe ölçeğinde gösterilir; bilinen deep-sky mesafeleri görselleştirme için logaritmik sıkıştırılır, mesafe bilinmeyen nesneler yön küresinde işaretlenir. Tam bilimsel katalog sorgusu veya FITS/WCS analizi için resmi veritabanlarını kullanın. Veri kaynakları, pinned commit'ler ve CC BY-SA 4.0 share-alike notları `DATA_SOURCES.md` dosyasındadır.
+- Güneş Sistemi animasyonu efemeris değildir; yörünge ve cisim boyutları görsel olarak sıkıştırılmıştır. Sayısal referanslar NASA Planetary Fact Sheet ve Solar System Scope handbook’tır; gerçek değerler bilgi panelindedir. Samanyolu görseli sanatçı izlenimidir. Güneş/gezegen dokuları Solar System Scope (CC BY 4.0), galaksi görselleri ESO/NOIRLab (CC BY 4.0) kaynak ve atıflarıyla `DATA_SOURCES.md` ve `public/data/space/manifest.json` içinde belgelenmiştir.
 
 ## Proje yapısı
 
@@ -85,9 +89,17 @@ src/lib/fitsWrite.ts         FITS yazma, heap ve sağlama toplamları
 src/lib/fitsTools.ts         ft* araçları ve GZIP_1 fpack/funpack
 src/lib/skyMap.ts            Offline HYG/OpenNGC kataloğu ve koordinat yardımcıları
 src/lib/galaxyScene.ts       Three.js/WebGL yıldız ve deep-sky render katmanı
+src/lib/spaceGlobeScene.ts   Gezegen küresi, Earth shader ve konuma uçuş motoru
+src/lib/galaxySurfaceScene.ts Galaksi görseli orbit/zoom motoru
+src/lib/solarData.ts         Güneş Sistemi sayısal verileri ve yapı/atıf metadata'sı
+src/lib/solarSystemScene.ts  Güneş Sistemi yörünge, doku ve simülasyon motoru
+src/lib/spaceData.ts         Gezegen, galaksi ve offline şehir metadata'sı
 src/data/map/                Gömülü pinned katalog alt kümeleri
-src/components/apps/SkyMap.tsx 2B atlas / 3B Samanyolu harita penceresi
-public/data/                 Yerleşik arşiv, örnek FITS ve statik katalog kopyaları
+src/components/apps/SkyMap.tsx 2B atlas / 3B Samanyolu harita penceresi (değiştirilmedi)
+src/components/apps/SpaceAtlas.tsx Güneş Sistemi, gezegen küreleri ve galaksi sekmeleri
+src/components/apps/SolarSystem.tsx Güneş Sistemi arayüzü ve bilgi paneli
+public/data/                 Yerleşik arşiv, örnek FITS, katalog ve uzay dokusu kopyaları
+public/data/space/           Offline gezegen/galaksi dokuları ve kaynak manifestosu
 public/programs/help/        Program yardım sayfaları
 scripts/generate-data.py     Statik arşiv varlıklarını üretir
 scripts/publish-static.mjs   Eski kök/docs statik kopya betiği

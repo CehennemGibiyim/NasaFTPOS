@@ -1,12 +1,15 @@
 # Harita veri ve lisans notları
 
-Bu dosya, **2B Atlas** ve **3B Samanyolu** görünümlerinde kullanılan katalogların kaynaklarını, pinned sürümlerini ve yapılan değişiklikleri açıklar. Uygulamanın diğer bölümleri bu notun kapsamı dışındadır.
+Bu dosya, **2B Atlas**, **3B Samanyolu**, **Güneş Sistemi**, **Gezegen Küreleri** ve **Galaksi Yüzeyi** görünümlerinde kullanılan katalogların, dokuların, sayısal referansların ve görsellerin kaynaklarını, pinned sürümlerini ve yapılan değişiklikleri açıklar. Uygulamanın diğer bölümleri bu notun kapsamı dışındadır.
 
 ## Özet
 
 - **HYG v4.1** — yıldız koordinatları, uzaklıklar, parlaklık ve spektral bilgiler. Lisans: **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**.
 - **OpenNGC** — NGC/IC ve addendum deep-sky kayıtları. Lisans: **CC BY-SA 4.0**.
 - **three.js 0.188.0** — WebGL render motoru. Lisans: **MIT**.
+- **Solar System Scope Güneş, gezegen ve uydu dokuları** — Güneş, Earth day/night/cloud, Ay, sekiz gezegen ve Venüs atmosfer haritası. Lisans: **CC BY 4.0**; resmi kaynak sayfasında belirtilmiştir.
+- **Güneş Sistemi sayısal referansları** — NASA Planetary Fact Sheet ve Solar System Scope Spacepedia handbook. Eğitim amaçlı yaklaşıktır; canlı efemeris değildir.
+- **ESO Samanyolu ve NOIRLab Andromeda görselleri** — galaksi yüzeyi incelemesi. Lisans: **CC BY 4.0**; resmi genel kullanım koşullarıyla doğrulanmıştır. Samanyolu görseli sanatçı izlenimidir.
 - Üretilen `src/data/map/*.json` alt kümeleri ve bu alt kümelerdeki değişiklikler **CC BY-SA 4.0** altında dağıtılır. Aynı lisansı ve aşağıdaki atıfları koruyun; lisans metni `LICENSES/CC-BY-SA-4.0.txt` içinde bulunur.
 - galaxymap.net'in kaynağı veya resmi açık lisanslı bir deposu doğrulanmadı. Bu çalışmada galaxymap.net kodu, görseli veya diğer varlıkları kullanılmadı.
 
@@ -46,6 +49,34 @@ Bilinen deep-sky mesafeleri tek sahnede kullanılabilir olsun diye yarıçapı `
 - `src/data/map/structures.json`: `1e8dadfbccd058949c647dc426684f36f546a21be0e9354f55253723e89ae123`
 - `src/data/map/manifest.json`: `582dad01b7327d657b7ad09d667aff2a917e8aad5da44afbe241973f1a3c9149`
 
+## Güneş Sistemi, Gezegen Küreleri ve Galaksi Yüzeyi varlıkları
+
+### Güneş ve gezegen dokuları
+
+- Kaynak: [Solar System Scope](https://www.solarsystemscope.com/textures/) — Sun, Earth day/night/cloud maps, Moon, Mercury, Venus surface and atmosphere, Mars, Jupiter, Saturn and rings, Uranus and Neptune.
+- Lisans: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/); tam metin `LICENSES/CC-BY-4.0.txt` içinde bulunur. Resmi [Solar System Scope texture sayfası](https://www.solarsystemscope.com/textures/) “Distributed under Attribution 4.0 International license” ifadesini içerir; doğrulama tarihi 2026-12-24.
+- Pinned redistributor: [`ryh842487118-bot/orbit`](https://github.com/ryh842487118-bot/orbit/tree/fb2316a8e679244b594e4679d9448937964967ad), commit `fb2316a8e679244b594e4679d9448937964967ad`.
+- Yerel dosyalar `public/data/space/` altındadır. Her dosyanın boyutunu, SHA-256 değerini ve özgün indirme URL'sini `public/data/space/manifest.json` içinde bulabilirsiniz.
+- **Değişiklikler:** Kaynak manifestindeki byte'lar değiştirilmeden kopyalanmış ve yerel dosya adları sadeleştirilmiştir. NasaFTPOS yalnızca Güneş Sistemi/küre geometrisi, ışık, shader ve kamera katmanları ekler; özgün görüntüyü yeniden üretmez.
+- Kaynak notu: Dokular NASA yükseklik ve görüntü verilerinden türetilmiştir; renkler ayarlanmış olabilir ve eşlenmemiş bölgelerde uygun yapay arazi bulunabilir. Bunlar ham uzay aracı fotoğrafları değil, görsel rekonstrüksiyon haritalarıdır.
+
+### Güneş Sistemi eğitim verisi
+
+- Sayısal referans: [NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), gezegenler için ilgili fact sheet sayfaları ve Güneş için [NASA Sun facts](https://science.nasa.gov/sun/facts/). Yarıçap, kütle, uzaklık, yörünge/dönüş süresi, sıcaklık, gravite ve uydu sayıları bu referanslara dayanır; sayıların gösterim biçimi Türkçe metne çevrilmiştir.
+- Yapı ve atmosfer notları: [Solar System Scope Spacepedia handbook](https://www.solarsystemscope.com/spacepedia). Kayaç gezegenlerin silikat manto/ demir-nikel çekirdekleri, gaz devlerinin hidrojen-helyum atmosferleri ve buz devlerinin su-amonyak-metan mantoları şematik olarak açıklanır.
+- Modeldeki yörünge yarıçapları ve cisim boyutları tek ekranda gösterilebilsin diye **görsel olarak sıkıştırılmıştır**. Gerçek değerler bilgi panelindedir. Animasyon efemeris değildir; iç yapı diyagramı ölçekli değildir.
+
+### Galaksi görselleri
+
+- Resmi genel kullanım koşulları: [ESO Copyright Notice](https://www.eso.org/public/outreach/copyright/) ve [NOIRLab Usage of images, videos and web texts](https://noirlab.edu/public/copyright/). Her iki sayfa, aksi özellikle belirtilmediği sürece genel görselleri **CC BY 4.0** altında değerlendirir; ilgili `eso1339g` ve `noao-m31` görüntü sayfalarında ayrıca farklı bir lisans notu bulunmadığı 2026-12-24 tarihinde kontrol edilmiştir. Atıflar ve yapılan değişiklikler korunmalıdır.
+- **Samanyolu:** NASA/JPL-Caltech/ESO/R. Hurt, [ESO eso1339g](https://www.eso.org/public/images/eso1339g/), **CC BY 4.0**. Bu bir sanatçı izlenimi haritasıdır; Samanyolu'nun içinde bulunduğumuz için doğrudan bir fotoğrafı yoktur. Pinned redistributor: [`senjumomo/Astro-WebXR`](https://github.com/senjumomo/Astro-WebXR/tree/792b9c8329691e7f86b2a8308e3ae6be87ba44cb), commit `792b9c8329691e7f86b2a8308e3ae6be87ba44cb`.
+- **Andromeda Gökadası:** T.A. Rector & B.A. Wolpa / NOIRLab / NSF / AURA, [NOIRLab noao-m31](https://noirlab.edu/public/images/noao-m31/), **CC BY 4.0**. Upstream sürümde görüntü döndürülüp kırpılmış, önplan Samanyolu yıldızları kaldırılmış ve M32/M110 ayrı sprite'lar olarak ayrılmıştır; pinned redistributor dosyası bu değişiklikleri taşır. Aynı pinned `Astro-WebXR` commit'i kullanılır.
+- Her iki görsel de `public/data/space/` altında offline olarak paketlenir. Galaksi yüzeyi görünümü katalog koordinatlarını uydurulmuş piksel konumlarına çevirmez; mevcut HYG/OpenNGC atlası ayrı bilimsel katalog görünümü olarak korunur.
+
+### Eğitim verisi ve şehir listesi
+
+Güneş Sistemi ve gezegen yarıçapı, kütle, gün/yıl süresi, uydu ve mesafe alanları eğitim amaçlı yaklaşıktır; efemeris veya canlı astronomi verisi değildir. Earth şehirleri küçük, offline bir gazeteci listesidir; tam şehir veritabanı değildir. Galaksi görselindeki sanatçı izlenimi uyarısı arayüzde de gösterilir.
+
 ## three.js
 
 - Sürüm: **0.188.0** (`package.json` ve `package-lock.json` ile pinned)
@@ -58,7 +89,7 @@ Galaktik düzlem ızgarası için J2000 kuzey galaktik kutbu `(RA 192.85948°, D
 
 ## Üretim ve offline çalışma
 
-`scripts/build-sky-map-data.py` betiği, yukarıdaki pinned CSV dosyalarından JSON alt kümelerini üretir. JSON dosyaları `src/data/map/` altında uygulamaya gömülüdür; `public/data/map/` altında da statik kopya olarak bulunur. Çalışma zamanı harici katalog API'si, CORS proxy veya galaxymap.net erişimi gerektirmez.
+`scripts/build-sky-map-data.py` betiği, yukarıdaki pinned CSV dosyalarından JSON alt kümelerini üretir. JSON dosyaları `src/data/map/` altında uygulamaya gömülüdür; `public/data/map/` altında da statik kopya olarak bulunur. Güneş Sistemi, gezegen ve galaksi görselleri `public/data/space/` altındadır; `public/data/space/manifest.json` dosyası kaynak ve checksum bilgilerini taşır. Çalışma zamanı harici katalog API'si, CORS proxy, dokü sunucusu veya galaxymap.net erişimi gerektirmez.
 
 Yeniden üretmek için:
 
