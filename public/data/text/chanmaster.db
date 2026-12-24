@@ -1,0 +1,3 @@
+DATABASE: chanmaster
+TITLE: Chandra Data Archive
+PARAMETERS: seq name ra dec exposure

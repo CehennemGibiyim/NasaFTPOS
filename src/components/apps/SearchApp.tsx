@@ -1,12 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { classify, formatBytes, type Entry } from "@/lib/archive";
-import { useApi } from "@/lib/client";
+import { classify, formatBytes } from "@/lib/archive";
+import { useLocalSearch } from "@/lib/client";
 import { MISSIONS } from "@/lib/missions";
 import { useDesk } from "../desk";
 import { Busy, KindIcon, Problem } from "../ui";
-
-type Result = { results: { path: string; e: Entry }[]; more: boolean };
 
 export function SearchApp() {
   const { openPath } = useDesk();
@@ -17,7 +15,7 @@ export function SearchApp() {
     return () => clearTimeout(t);
   }, [text]);
   const on = q.length >= 2;
-  const { data, error, loading, reload } = useApi<Result>(on ? `/api/search?q=${encodeURIComponent(q)}` : null);
+  const { data, error, loading, reload } = useLocalSearch(on ? q : "");
   const low = q.toLocaleLowerCase("tr");
   const missions = on
     ? MISSIONS.filter(

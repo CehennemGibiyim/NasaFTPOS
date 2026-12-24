@@ -1,0 +1,11 @@
+FITS (Flexible Image Transport System) 4.0 Özeti
+==================================================
+FITS, gökbilimde kullanılan evrensel bilimsel veri ve görüntü biçimidir.
+
+- Her FITS dosyası 2880 baytlık bloklar halinde düzenlenir.
+- Birincil HDU SIMPLE = T, BITPIX ve NAXIS anahtarlarını içerir.
+- Görüntü dizileri NAXIS1 x NAXIS2 boyutlarında big-endian sayılardır.
+- İkili tablolar (BINTABLE) XTENSION='BINTABLE', TFIELDS, TTYPE*, TFORM*
+  sütun tanımları ve satır verilerini içerir.
+- Gök koordinatları WCS (RA---TAN / DEC--TAN) başlık anahtarlarıyla
+  piksel konumundan sağ açıklık ve dik açıklığa dönüştürülür.

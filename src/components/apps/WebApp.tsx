@@ -1,15 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { api } from "@/lib/client";
+import { fetchWebPage } from "@/lib/nasa";
 import { Busy, Problem } from "../ui";
-
-type Page = { url: string; type: string; text: string; total: number };
 
 const EXAMPLE = "https://heasarc.gsfc.nasa.gov/W3Browse/einstein/sssraw.html";
 
 export function WebApp({ path }: { path?: string }) {
   const [url, setUrl] = useState(path ?? EXAMPLE);
-  const [page, setPage] = useState<Page | null>(null);
+  const [page, setPage] = useState<Awaited<ReturnType<typeof fetchWebPage>> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"sayfa" | "metin">("sayfa");
@@ -19,7 +17,7 @@ export function WebApp({ path }: { path?: string }) {
     setError(null);
     setPage(null);
     try {
-      const p = await api<Page>(`/api/web?url=${encodeURIComponent(u)}`);
+      const p = await fetchWebPage(u);
       setPage(p);
       if (!/html/i.test(p.type)) setMode("metin");
     } catch (e) {

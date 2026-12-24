@@ -1,0 +1,25 @@
+This is NASA/HEASARC's Anonymous ftp Area on legacy.gsfc.nasa.gov
+
+ NOTICES AND WARNINGS
+
+(1) At certain times, particularly during weekday daytime (in the Eastern Time
+Zone of the US) hours, many users will be copying files: please be considerate
+of other users, and do not initiate more than 1 or 2 parallel sessions,
+especially requesting datasets from the same filesystems, e.g., RXTE, as
+this may reduce system response times (for everyone including the person with
+multiple sessions!) considerably.
+
+(2) The HEASARC ftp server may be disabled for your site. Even if so, you can
+still access the contents of our ftp area via the http (web) server; on
+the Web, the top-level of the ftp area is: https://heasarc.gsfc.nasa.gov/FTP/
+
+This online service is maintained by the HEASARC (High Energy Astrophysics
+Science Archival Research Center), a facility of the Astrophysics Science
+Division (NASA/Goddard Space Flight Center) and the High Energy Astrophysics
+Division (Smithsonian Astrophysical Observatory).
+
+If using this service has made a significant contribution to your research
+project, we would appreciate your making the following acknowledgment in any
+resulting publication: "This research has made use of data obtained through
+the High Energy Astrophysics Science Archive Research Center Online Service,
+provided by the NASA/Goddard Space Flight Center."

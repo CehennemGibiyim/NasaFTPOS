@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { baseName, classify, fileUrl, isLocal, originalUrl, showPath, type Kind } from "@/lib/archive";
+import { baseName, classify, isLocal, originalUrl, showPath, type Kind } from "@/lib/archive";
 import { diskWrite, saveToComputer } from "@/lib/disk";
 import { loadFile, loadRaw, useLoad } from "@/lib/client";
 import { parseFits, readImage } from "@/lib/fits";
@@ -91,18 +91,35 @@ export function StarButton({ path, size }: { path: string; size?: number | null 
   );
 }
 
+/** Gerçek dosyayı tarayıcıdan indirir; NASA'ya veya sunucuya istek gerekmez. */
 export function DownloadLink({ path }: { path: string }) {
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const download = async () => {
+    if (busy) return;
+    setBusy(true);
+    setNote("");
+    try {
+      const f = await loadRaw(path);
+      saveToComputer(baseName(path), f.bytes);
+    } catch (e) {
+      setNote((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
-    <a
-      className="grid size-8 shrink-0 place-items-center rounded-[3px] text-soft hover:bg-bar hover:text-ink"
-      href={originalUrl(path)}
-      target="_blank"
-      rel="noreferrer"
-      aria-label="NASA'dan indir"
-      title="NASA'dan indir"
-    >
-      <Download className="size-4" />
-    </a>
+    <span className="inline-flex items-center" title={note || "Bilgisayara indir"}>
+      <button
+        className="grid size-8 shrink-0 place-items-center rounded-[3px] text-soft hover:bg-bar hover:text-ink disabled:opacity-50"
+        onClick={download}
+        disabled={busy}
+        aria-label="Bilgisayara indir"
+      >
+        <Download className="size-4" />
+      </button>
+      {note && <span className="sr-only" role="alert">{note}</span>}
+    </span>
   );
 }
 
@@ -164,58 +181,31 @@ export function FileBar({
           <HardDriveDownload className="size-4" />
         </button>
       )}
-      {local ? (
-        <button
-          className={icon}
-          aria-label="Bilgisayara indir"
-          title="Bilgisayara indir"
-          onClick={() =>
-            act(async () => {
-              saveToComputer(baseName(path), (await loadRaw(path)).bytes);
-              return "";
-            })
-          }
-        >
-          <Download className="size-4" />
-        </button>
-      ) : (
-        <>
-          <StarButton path={path} size={size} />
-          <DownloadLink path={path} />
-        </>
-      )}
+      <StarButton path={path} size={size} />
+      <DownloadLink path={path} />
     </div>
   );
 }
 
+/** Arşiv görselini canlı/yerleşik kaynaktan alır ve güvenli bir nesne URL'siyle gösterir. */
 export function ArchiveImg({ path, alt }: { path: string; alt: string }) {
-  const [state, setState] = useState<"wait" | "ok" | "bad">("wait");
-  const ref = useRef<HTMLImageElement>(null);
-  useEffect(() => {
-    // Önbellekten gelen resimde onLoad, React bağlanmadan tetiklenmiş olabilir.
-    if (ref.current?.complete && ref.current.naturalWidth) setState("ok");
-  }, []);
-  if (state === "bad")
-    return <span className="grid size-full place-items-center p-2 text-xs text-white/70">Görsel yok</span>;
-  return (
-    <>
-      {state === "wait" && (
-        <span className="absolute inset-x-0 bottom-0 h-1 overflow-hidden">
-          <span className="sweep block h-full w-1/3 bg-glow" />
-        </span>
-      )}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        ref={ref}
-        src={fileUrl(path)}
-        alt={alt}
-        loading="lazy"
-        onLoad={() => setState("ok")}
-        onError={() => setState("bad")}
-        className="size-full object-contain"
-      />
-    </>
-  );
+  const { data, error } = useLoad(path, async (signal) => {
+    const f = await loadRaw(path, undefined, signal);
+    const mime = /\.png$/i.test(path) ? "image/png" : /\.jpe?g$/i.test(path) ? "image/jpeg" : "image/gif";
+    return URL.createObjectURL(new Blob([f.bytes as BlobPart], { type: mime }));
+  });
+  useEffect(() => () => {
+    if (data) URL.revokeObjectURL(data);
+  }, [data]);
+  if (error)
+    return <span className="grid size-full place-items-center p-2 text-xs text-white/70">Görsel alınamadı</span>;
+  if (!data)
+    return (
+      <span className="absolute inset-x-0 bottom-0 h-1 overflow-hidden" role="status" aria-label="Görsel yükleniyor">
+        <span className="sweep block h-full w-1/3 bg-glow" />
+      </span>
+    );
+  return <img src={data} alt={alt} className="size-full object-contain" />;
 }
 
 /** FITS dosyasını indirip küçük resim olarak boyar. */
@@ -225,7 +215,7 @@ export function FitsThumb({ path, alt }: { path: string; alt: string }) {
     const { bytes } = await loadFile(path, undefined, signal);
     const fits = parseFits(bytes);
     const hdu = fits.hdus.find((h) => h.kind === "image");
-    if (!hdu) throw new Error("Görüntü yok");
+    if (!hdu) throw new Error("Bu FITS dosyasında görüntü HDU'su yok");
     const { w, h, data: raw } = readImage(fits, hdu);
     const px = gaussian({ w, h, data: flipRows(raw, w, h) }, w > 400 ? 2 : 0);
     return paint({ w, h, data: px }, px, limits(sortedSample(px), 2, 99.7), {
@@ -246,7 +236,7 @@ export function FitsThumb({ path, alt }: { path: string; alt: string }) {
     c.getContext("2d")!.putImageData(data, 0, 0);
   }, [data]);
   if (error)
-    return <span className="grid size-full place-items-center p-2 text-xs text-white/70">Görsel yok</span>;
+    return <span className="grid size-full place-items-center p-2 text-xs text-white/70">FITS görüntüsü yok</span>;
   return (
     <>
       {!data && (

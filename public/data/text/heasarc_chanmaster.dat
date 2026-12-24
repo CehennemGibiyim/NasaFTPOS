@@ -1,0 +1,8 @@
+# Chandra Gözlem Kataloğu (chanmaster)
+# ObsID | Target           | RA       | Dec      | Exposure(ks) | Instrument
+1021   | Crab Nebula      | 083.6331 | +22.0145 | 24.8         | ACIS-S
+1204   | Cassiopeia A     | 350.8500 | +58.8150 | 49.1         | ACIS-I
+1094   | Cygnus Loop      | 312.7500 | +30.6700 | 32.4         | ACIS-I
+1655   | 3C 273           | 187.2779 | +02.0523 | 41.2         | HRC-I
+1891   | M87 Virgo A      | 187.7059 | +12.3911 | 118.5        | ACIS-S
+1412   | Vela Pulsar      | 128.8361 | -45.1764 | 74.0         | ACIS-S

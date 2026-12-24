@@ -1,33 +1,26 @@
 "use client";
 import { useState } from "react";
-import type { Listing } from "@/lib/archive";
-import { api, listUrl, useApi } from "@/lib/client";
+import { useGalleryImages, useListing } from "@/lib/client";
 import { burstImage, COLLECTIONS } from "@/lib/missions";
 import { useDesk } from "../desk";
 import { ArchiveImg, Busy, FitsThumb, Problem } from "../ui";
-
-type Found = { items: { path: string; dir: string; size: number; mtime: string | null; fits: number; kind: string }[]; total: number; dirs: { dir: string; n: number; fits: number }[] };
 
 function ArchiveGallery() {
   const { open } = useDesk();
   const [q, setQ] = useState("");
   const [dir, setDir] = useState("");
   const [offset, setOffset] = useState(0);
-  const [info, setInfo] = useState<Found | null>(null);
   const [crawling, setCrawling] = useState<string | null>(null);
-  const { data, error, loading, reload } = useApi<Found>(`/api/images?q=${encodeURIComponent(q)}&dir=${encodeURIComponent(dir)}&offset=${offset}`);
+  const { data, error, loading, reload, crawl } = useGalleryImages(q, dir, offset);
+
   const crawlMore = async () => {
     setCrawling("Tarama yapılıyor; her klasör sırayla ve nazikçe okunuyor");
     try {
-      const r = await api<{ dirsRead: number; filesSeen: number; found: number; totalImages: number; totalDirs: number; more: boolean; busy?: boolean }>("/api/crawl", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ budget: 60 }),
-      });
+      const r = await crawl(60);
       setCrawling(
         r.busy
           ? "Başka bir tarama zaten çalışıyor"
-          : `${r.dirsRead} klasör okundu, ${r.filesSeen.toLocaleString("tr-TR")} dosya görüldü, ${r.found} yeni görsel bulundu. Toplam ${r.totalImages.toLocaleString("tr-TR")} görsel, ${r.totalDirs.toLocaleString("tr-TR")} klasör tarandı.${r.more ? " Devamı var." : " Tarama tamamlandı."}`
+          : `${r.dirsRead} klasör okundu, ${r.filesSeen.toLocaleString("tr-TR")} dosya görüldü, ${r.found} yeni görsel bulundu. Toplam ${r.totalImages.toLocaleString("tr-TR")} görsel, ${r.totalDirs.toLocaleString("tr-TR")} klasör tarandı.${r.more ? " Devamı var." : " Tarama tamamlandı."}`,
       );
       reload();
     } catch (e) {
@@ -48,7 +41,7 @@ function ArchiveGallery() {
         />
         <select className="field max-w-56" aria-label="Klasöre göre" value={dir} onChange={(e) => { setDir(e.target.value); setOffset(0); }}>
           <option value="">Tüm klasörler</option>
-          {(data?.dirs ?? info?.dirs ?? []).slice(0, 40).map((d) => (
+          {(data?.dirs ?? []).slice(0, 40).map((d) => (
             <option key={d.dir} value={d.dir}>{`/${d.dir} (${d.n})`}</option>
           ))}
         </select>
@@ -61,7 +54,7 @@ function ArchiveGallery() {
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
         {loading && !data && <Busy dark label="Görsel dizini okunuyor" />}
-        {error && <Problem dark text={error} retry={() => reload()} />}
+        {error && <Problem dark text={error} retry={reload} />}
         {!items.length && data && <p className="text-sm text-white/80">Henüz bu koşulda görsel yok. Yukarıdaki düğmeyle arşivi tarayın.</p>}
         <ul className="grid grid-cols-2 gap-3 @xl:grid-cols-4 @4xl:grid-cols-5">
           {items.map((it) => {
@@ -75,7 +68,7 @@ function ArchiveGallery() {
                   onClick={() => open(fits ? "fits" : "image", { path: it.path, size: it.size })}
                 >
                   <span className="relative block aspect-[4/3] overflow-hidden border border-white/15 bg-black group-hover:border-glow">
-                    {fits ? (small ? <FitsThumb path={it.path} alt={it.path} /> : <span className="grid size-full place-items-center p-2 text-center text-xs text-white/70">{(it.size / 1048576).toFixed(0)} MB FITS — başı okunur</span>) : <ArchiveImg path={it.path} alt={it.path} />}
+                    {fits ? (small ? <FitsThumb path={it.path} alt={it.path} /> : <span className="grid size-full place-items-center p-2 text-center text-xs text-white/70">{(it.size / 1048576).toFixed(0)} MB FITS — dosyayı açın</span>) : <ArchiveImg path={it.path} alt={it.path} />}
                   </span>
                   <span className="mt-1 block truncate font-mono text-xs text-white/80">{it.path.split("/").pop()}</span>
                 </button>
@@ -100,7 +93,8 @@ export function Gallery() {
   const [page, setPage] = useState(0);
   const [q, setQ] = useState("");
   const c = COLLECTIONS.find((x) => x.id === id) ?? COLLECTIONS[0];
-  const { data, error, loading, reload } = useApi<Listing>(archiveWide ? null : listUrl(c.path));
+  const { data, error, loading, reload } = useListing(archiveWide ? null : c.path);
+
   if (archiveWide)
     return (
       <div className="flex min-h-0 flex-1 flex-col">
@@ -115,7 +109,6 @@ export function Gallery() {
         <ArchiveGallery />
       </div>
     );
-
 
   const all = data?.entries.filter((e) => c.match.test(e.n)) ?? [];
   if (c.bursts) all.reverse();
@@ -143,11 +136,7 @@ export function Gallery() {
             className={`shrink-0 rounded-[3px] px-2.5 py-2 text-left text-sm ${
               x.id === id ? "bg-petrol text-white" : "hover:bg-pane"
             }`}
-            onClick={() => {
-              setId(x.id);
-              setPage(0);
-              setQ("");
-            }}
+            onClick={() => { setId(x.id); setPage(0); setQ(""); }}
           >
             {x.title}
           </button>
@@ -167,15 +156,12 @@ export function Gallery() {
             placeholder="Ada göre bul"
             aria-label="Ada göre bul"
             value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setPage(0);
-            }}
+            onChange={(e) => { setQ(e.target.value); setPage(0); }}
           />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
           {loading && !data && <Busy dark label="Koleksiyon listesi alınıyor" />}
-          {error && !data && <Problem dark text={error} path={c.path} retry={() => reload()} />}
+          {error && !data && <Problem dark text={error} path={c.path} retry={reload} />}
           {data && !items.length && <p className="text-sm text-white/80">Gösterilecek görsel bulunamadı.</p>}
           <ul className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @4xl:grid-cols-4">
             {items.map((e) => {
@@ -200,16 +186,11 @@ export function Gallery() {
         </div>
         {found.length > c.perPage && (
           <div className="flex shrink-0 items-center justify-between gap-3 border-t border-white/15 px-4 py-2 text-sm">
-            <button className="btn" disabled={page === 0} onClick={() => setPage(page - 1)}>
-              Önceki
-            </button>
+            <button className="btn" disabled={page === 0} onClick={() => setPage(page - 1)}>Önceki</button>
             <span className="text-white/85 tabular-nums">
-              {(page + 1).toLocaleString("tr-TR")} / {pages.toLocaleString("tr-TR")} (
-              {found.length.toLocaleString("tr-TR")} görsel)
+              {(page + 1).toLocaleString("tr-TR")} / {pages.toLocaleString("tr-TR")} ({found.length.toLocaleString("tr-TR")} görsel)
             </span>
-            <button className="btn" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>
-              Sonraki
-            </button>
+            <button className="btn" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Sonraki</button>
           </div>
         )}
       </div>

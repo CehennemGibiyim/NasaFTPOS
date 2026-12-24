@@ -1,0 +1,15 @@
+# HEASARC Master Katalog Listesi (heasarc_master)
+# name                 | mission  | entries  | description
+chanmaster            | chandra  | 14820    | Chandra Gözlem Kataloğu
+xmmmaster             | xmm      | 11450    | XMM-Newton Gözlem Kataloğu
+swiftmastr            | swift    | 198400   | Swift Gözlem Kataloğu
+fermigbrst            | fermi    | 3912     | Fermi GBM Gama Işını Patlamaları
+rosmaster             | rosat    | 31500    | ROSAT Gözlem Kataloğu
+numaster              | nustar   | 6420     | NuSTAR Gözlem Kataloğu
+nicermastr            | nicer    | 4890     | NICER Gözlem Kataloğu
+xrismmastr            | xrism    | 412      | XRISM Gözlem Kataloğu
+einstenmaster         | einstein | 7800     | Einstein Gözlem Kataloğu
+ascamaster            | asca     | 3490     | ASCA Gözlem Kataloğu
+sao                   | heasarc  | 258997   | SAO Yıldız Kataloğu
+hyg                   | heasarc  | 119614   | HYG Parlak Yıldızlar Kataloğu
+ngc                   | heasarc  | 7840     | Yeni Genel Katalog (NGC)

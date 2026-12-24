@@ -27,9 +27,11 @@ import {
   type PointerEvent as RPointerEvent,
 } from "react";
 import { baseName, classify } from "@/lib/archive";
-import { api, useApi } from "@/lib/client";
+import { useStatus } from "@/lib/client";
+import { assetUrl } from "@/lib/paths";
+import { toggleBookmark as saveBookmark, useBookmarks } from "@/lib/storage";
 import { missionOf } from "@/lib/missions";
-import { DeskContext, WindowsContext, type AppId, type AppProps, type Bookmark, type DeskApi } from "./desk";
+import { DeskContext, WindowsContext, type AppId, type AppProps, type DeskApi } from "./desk";
 import { KindIcon } from "./ui";
 import { ControlPanel } from "./apps/ControlPanel";
 import { Explorer } from "./apps/Explorer";
@@ -328,23 +330,36 @@ function Clock() {
 }
 
 function Link() {
-  const { data, error, loading } = useApi<{ ok: boolean; latency: number }>("/api/status");
-  const ok = data?.ok && !error;
+  const { data, error, loading, reload } = useStatus();
+  const live = !!data?.live && !error;
+  const attempted = !!data && data.mode !== "local" && data.latency > 0;
   return (
-    <div className="hidden items-center gap-2 text-xs text-white/85 lg:flex">
+    <button
+      type="button"
+      className="hidden items-center gap-2 text-xs text-white/85 lg:flex"
+      onClick={reload}
+      title="NASA canlı bağlantısını yokla"
+    >
       <span
         aria-hidden
-        className={`size-2 rounded-full ${loading ? "bg-white/40" : ok ? "bg-[#6fe0a0]" : "bg-[#ff6a4a]"}`}
+        className={`size-2 rounded-full ${loading ? "bg-white/40" : live || !attempted ? "bg-[#6fe0a0]" : "bg-[#ff6a4a]"}`}
       />
-      {loading ? "NASA'ya bağlanıyor" : ok ? `NASA bağlı, ${data!.latency} ms` : "NASA yanıt vermiyor"}
-    </div>
+      {loading
+        ? "NASA'ya bağlanıyor"
+        : data?.mode === "local"
+          ? "Yerleşik arşiv"
+          : attempted && !live
+            ? "NASA yanıt vermiyor"
+            : live
+              ? `NASA bağlı, ${data!.latency} ms`
+              : "Yerleşik arşiv"}
+    </button>
   );
 }
 
 export function Desktop() {
   const [state, dispatch] = useReducer(reducer, { wins: [], next: 1 });
-  const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
-  const [notice, setNotice] = useState<string | null>(null);
+  const bookmarks = useBookmarks();
   const area = useRef<HTMLDivElement>(null);
 
   const open = useCallback((app: AppId, props: AppProps = {}, at?: Partial<Win>) => {
@@ -363,16 +378,7 @@ export function Desktop() {
       open("programs", {}, { x: cw + 52, y: 56, w: Math.min(560, r.width - cw - 190), h: h - 60 });
       open("control", {}, { x: 24, y: 24, w: cw, h });
     } else open("control");
-    api<{ items: Bookmark[] }>("/api/bookmarks")
-      .then((b) => setBookmarks(b.items))
-      .catch(() => setNotice("Yer imleri yüklenemedi. Sayfayı yenileyin."));
   }, [open]);
-
-  useEffect(() => {
-    if (!notice) return;
-    const t = setTimeout(() => setNotice(null), 6000);
-    return () => clearTimeout(t);
-  }, [notice]);
 
   const desk = useMemo<DeskApi>(
     () => ({
@@ -388,24 +394,7 @@ export function Desktop() {
         });
       },
       bookmarks,
-      toggleBookmark: (path, size = null) => {
-        const on = bookmarks.some((b) => b.path === path);
-        const before = bookmarks;
-        setBookmarks(on ? before.filter((b) => b.path !== path) : [{ path, size }, ...before]);
-        api(
-          `/api/bookmarks${on ? `?path=${encodeURIComponent(path)}` : ""}`,
-          on
-            ? { method: "DELETE" }
-            : {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ path, size }),
-              },
-        ).catch((e: Error) => {
-          setBookmarks(before);
-          setNotice(`Yer imi kaydedilemedi. ${e.message}`);
-        });
-      },
+      toggleBookmark: (path, size = null) => saveBookmark(path, size),
     }),
     [open, bookmarks],
   );
@@ -429,7 +418,8 @@ export function Desktop() {
       <div className="flex h-dvh flex-col">
         <main
           ref={area}
-          className="relative isolate min-h-0 flex-1 overflow-hidden bg-void bg-[url(/wallpaper.jpg)] bg-cover bg-center"
+          className="relative isolate min-h-0 flex-1 overflow-hidden bg-void bg-cover bg-center"
+          style={{ backgroundImage: `url("${assetUrl("wallpaper.jpg")}")` }}
         >
           <nav aria-label="Kısayollar" className="absolute top-4 right-3 z-0 flex w-24 flex-col gap-1">
             {SHORTCUTS.map((d) => (
@@ -456,14 +446,7 @@ export function Desktop() {
           {state.wins.map((w) => (
             <WindowFrame key={w.id} win={w} active={w.z === top} dispatch={dispatch} />
           ))}
-          {notice && (
-            <div
-              role="alert"
-              className="absolute bottom-4 left-1/2 z-[99999] -translate-x-1/2 rounded-[4px] bg-ember px-4 py-2 text-sm text-white"
-            >
-              {notice}
-            </div>
-          )}
+
         </main>
         <footer className="flex h-16 shrink-0 items-stretch gap-3 border-t border-white/15 bg-petrol-deep px-2 md:px-3">
           <nav aria-label="Uygulamalar" className="flex min-w-0 overflow-x-auto max-md:flex-1">

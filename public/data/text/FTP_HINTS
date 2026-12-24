@@ -1,0 +1,11 @@
+NASA/HEASARC Anonymous FTP İpuçları (FTP_HINTS)
+================================================
+
+1. Bağlantı: https://heasarc.gsfc.nasa.gov/FTP/
+2. Nezaket kuralı: Aynı anda en fazla 1-2 paralel oturum açınız.
+3. FITS dosyaları: Çoğu astronomik veri FITS 4.0 biçimindedir ve NasaFTPOS
+   FITS görüntüleyicisi ile doğrudan tarayıcıda açılabilir.
+4. Katalog dökümleri: /FTP/heasarc/dbase/dump/ altında düz metin ve .gz
+   biçiminde bulunur.
+5. Örnek dosyalar: /FTP/heasarc/hera/sample_files/ altında sample.table.fits
+   ve sample.image.fits bulunur.

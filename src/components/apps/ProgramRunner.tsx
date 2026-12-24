@@ -3,6 +3,8 @@ import { useId, useMemo, useRef, useState } from "react";
 import { showPath } from "@/lib/archive";
 import { useLoad } from "@/lib/client";
 import { useDisk } from "@/lib/disk";
+import { assetUrl } from "@/lib/paths";
+import { readPfiles } from "@/lib/storage";
 import instruments from "@/lib/instruments.json";
 import {
   IMAGE,
@@ -21,7 +23,7 @@ import { Busy, Problem } from "../ui";
 
 let seed: Promise<Record<string, string>> | null = null;
 const loadSeed = () =>
-  (seed ??= fetch("/programs/seed.json")
+  (seed ??= fetch(assetUrl("programs/seed.json"))
     .then((r) => {
       if (!r.ok) throw new Error("Parametre dosyaları alınamadı.");
       return r.json();
@@ -34,7 +36,8 @@ const loadSeed = () =>
 const shell = (a: string) => (/^[\w./:=+@%,-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`);
 
 /** ~/a.fits → /home/a.fits, rosat/a.fits → /FTP/rosat/a.fits */
-const mount = (p: string) => (p.startsWith("~/") ? `/home/${p.slice(2)}` : `/FTP/${p}`);
+const mount = (p: string) =>
+  p.startsWith("/FTP/") || p.startsWith("/home/") ? p : p.startsWith("~/") ? `/home/${p.slice(2)}` : `/FTP/${p.replace(/^\/+/, "")}`;
 
 export function ProgramRunner({ prog, path }: { prog: string; path?: string }) {
   const [id, setId] = useState(prog);
@@ -112,7 +115,7 @@ function Form({ p, fields, outputs, path }: { p: Program; fields: Field[]; outpu
     const { proc: done } = await job;
     if (outputs.length && done.state === "bitti")
       try {
-        const text = (JSON.parse(localStorage.getItem("pfiles") ?? "{}") as Values)[`${p.id}.par`] ?? "";
+        const text = readPfiles()[`${p.id}.par`] ?? "";
         const rows = text.split("\n").flatMap((l): [string, string][] => {
           const m = /^\s*(\w+)\s*,[^,]*,[^,]*,\s*("([^"]*)"|[^,]*)/.exec(l);
           return m && outputs.includes(m[1]) ? [[m[1], (m[3] ?? m[2]).trim()]] : [];
@@ -218,7 +221,7 @@ function Form({ p, fields, outputs, path }: { p: Program; fields: Field[]; outpu
 
       <div className="flex min-h-64 min-w-0 flex-1 flex-col bg-lab text-[#d5e6e2]">
         {help ? (
-          <iframe title={`${p.title} kılavuzu`} src={`/programs/help/${p.help}`} sandbox="" className="min-h-96 flex-1 bg-white" />
+          <iframe title={`${p.title} kılavuzu`} src={assetUrl(`programs/help/${p.help}`)} sandbox="" className="min-h-96 flex-1 bg-white" />
         ) : (
           <>
             <div className="min-h-0 flex-1 overflow-auto p-3 font-mono text-xs leading-relaxed">
@@ -284,11 +287,11 @@ function Absorption({ text }: { text: string }) {
     .split("\n")
     .filter((l) => l && !l.startsWith("#"))
     .map((l) => l.trim().split(/\s+/).map(Number))
-    .filter((r) => r[0] > 0 && r[2] > 0);
+    .filter((r) => r[0] > 0 && r[1] > 0);
   if (pts.length < 2) return null;
   const [W, H, L, B] = [520, 230, 56, 30];
   const lx = pts.map((r) => Math.log10(r[0]));
-  const ly = pts.map((r) => Math.log10(r[2]));
+  const ly = pts.map((r) => Math.log10(r[1]));
   const [x0, x1, y0, y1] = [lx[0], lx[lx.length - 1], Math.floor(Math.min(...ly)), Math.ceil(Math.max(...ly))];
   const x = (v: number) => L + ((v - x0) / (x1 - x0)) * (W - L - 24);
   const y = (v: number) => H - B - ((v - y0) / (y1 - y0)) * (H - B - 10);

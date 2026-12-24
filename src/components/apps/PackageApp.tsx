@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { baseName, classify, formatBytes } from "@/lib/archive";
+import { bundledRelPath } from "@/lib/bundled";
 import { loadRaw, useLoad } from "@/lib/client";
 import { diskWrite, tempPut } from "@/lib/disk";
 import { unpack } from "@/lib/unpack";
@@ -65,6 +66,11 @@ export function PackageApp({ path, size }: { path: string; size?: number | null 
       {!data && !error && <Busy label="Paket indirilip açılıyor" />}
       {data && (
         <>
+          {bundledRelPath(path) && (
+            <p className="shrink-0 border-b border-rule bg-glow/15 px-3 py-1.5 text-xs text-soft">
+              Bu yerleşik paket, paket açma akışını göstermek için küçük bir örnek arşivdir; tam NASA kaynak dağıtımı değildir.
+            </p>
+          )}
           {data.partial && (
             <p className="shrink-0 border-b border-rule bg-glow/25 px-3 py-1.5 text-xs">
               Paket {formatBytes(data.total)}. Yalnızca ilk {formatBytes(HEAD)} bölümündeki dosyalar listeleniyor.

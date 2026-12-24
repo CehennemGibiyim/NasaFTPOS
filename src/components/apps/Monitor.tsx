@@ -1,46 +1,32 @@
 "use client";
 import { useEffect, useState } from "react";
 import { formatBytes } from "@/lib/archive";
-import { useApi } from "@/lib/client";
+import { useStatus } from "@/lib/client";
+import { useRuns } from "@/lib/storage";
 import { useDisk } from "@/lib/disk";
 import { kill, useProcs } from "@/lib/runner";
 import { useDesk, useWindows } from "../desk";
-import { Problem } from "../ui";
-
-type Status = { ok: boolean; latency: number; active: number; queued: number; deskId?: string };
-type Past = { items: { id: number; prog: string; args: string[]; code: number; ms: number; createdAt: string }[] };
 
 export function Monitor() {
   const { open } = useDesk();
   const { wins, focus, close } = useWindows();
   const procs = useProcs();
   const disk = useDisk();
-  const status = useApi<Status>("/api/status");
-  const past = useApi<Past>("/api/runs");
+  const status = useStatus();
+  const past = useRuns();
   const [now, setNow] = useState(() => Date.now());
   const [quota, setQuota] = useState<StorageEstimate | null>(null);
   const [view, setView] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const ended = procs.filter((p) => p.ended).length;
-  const { reload } = past;
-  const { reload: poll } = status;
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 500);
-    const s = setInterval(() => !document.hidden && poll(), 5000);
-    return () => {
-      clearInterval(t);
-      clearInterval(s);
-    };
-  }, [poll]);
+    return () => clearInterval(t);
+  }, []);
   useEffect(() => {
     navigator.storage?.estimate?.().then(setQuota).catch(() => {});
   }, [disk]);
-  useEffect(() => {
-    if (!ended) return;
-    const t = setTimeout(() => reload(), 600);
-    return () => clearTimeout(t);
-  }, [ended, reload]);
 
   const secs = (a: number, b = now) => `${Math.max(0, (b - a) / 1000).toFixed(1)} sn`;
   const h = "mb-1 border-b border-rule pb-1 font-cond text-base font-semibold";
@@ -82,12 +68,17 @@ export function Monitor() {
         </div>
         <div>
           <dt className="text-xs text-soft">NASA bağlantısı</dt>
-          <dd className="font-mono text-lg">{status.data ? (status.data.ok ? `${status.data.latency} ms` : "yok") : "…"}</dd>
+          <dd className="font-mono text-lg">
+            {status.data ? (status.data.live ? `${status.data.latency} ms` : status.data.latency ? "yok" : "yerel") : "…"}
+          </dd>
           {status.data && (
             <dd className="text-xs text-soft">
               {status.data.active} etkin, {status.data.queued} bekleyen istek
             </dd>
           )}
+          <button className="btn mt-1" onClick={status.reload} disabled={status.loading}>
+            {status.loading ? "Yoklanıyor" : "NASA’yı yeniden yokla"}
+          </button>
         </div>
       </dl>
 
@@ -149,10 +140,9 @@ export function Monitor() {
 
       <section>
         <h3 className={h}>Geçmiş çalıştırmalar</h3>
-        {past.error && <Problem text={past.error} retry={() => reload()} />}
-        {past.data && !past.data.items.length && <p className="text-sm text-soft">Kayıt yok.</p>}
+        {!past.length && <p className="text-sm text-soft">Kayıt yok.</p>}
         <ul>
-          {past.data?.items.map((r) => (
+          {past.map((r) => (
             <li key={r.id} className="flex items-baseline gap-3 border-b border-rule/40 py-1 text-sm">
               <button className="min-w-0 flex-1 text-left hover:underline" onClick={() => open("program", { prog: r.prog })}>
                 <span className="font-medium">{r.prog}</span>{" "}

@@ -1,7 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
-import { baseName, classify, fileUrl, formatBytes, isLocal, KIND_LABEL, originalUrl } from "@/lib/archive";
+import { baseName, classify, formatBytes, isLocal, KIND_LABEL, originalUrl } from "@/lib/archive";
 import { loadFile, loadRaw, useLoad } from "@/lib/client";
+import { saveToComputer } from "@/lib/disk";
 import { useDesk } from "../desk";
 import { Busy, FileBar, KindIcon, Problem } from "../ui";
 
@@ -16,7 +17,7 @@ export function TextApp({ path, size }: P) {
   const { data, error, retry } = useLoad(path, async (s) => {
     const f = await loadFile(path, TEXT_CAP, s);
     if (f.bytes.subarray(0, 4000).includes(0))
-      throw new Error("Bu dosya metin değil, ikili veri içeriyor. NASA'dan indirip açabilirsiniz.");
+      throw new Error("Bu dosya metin değil, ikili veri içeriyor. Dosyayı indirip uygun programla açabilirsiniz.");
     let text: string;
     try {
       text = new TextDecoder("utf-8", { fatal: true }).decode(f.bytes);
@@ -78,14 +79,14 @@ export function TextApp({ path, size }: P) {
 
 export function PdfApp({ path, size }: P) {
   const { data, error, retry } = useLoad(path, async (s) => {
-    if (!isLocal(path)) return fileUrl(path);
-    const { bytes } = await loadRaw(path, undefined, s);
-    return URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
+    const f = await loadRaw(path, undefined, s);
+    return URL.createObjectURL(new Blob([f.bytes as BlobPart], { type: "application/pdf" }));
   });
   return (
     <>
       <FileBar path={path} size={size} />
       {error && <Problem text={error} path={path} retry={retry} />}
+      {!data && !error && <Busy label="PDF alınıyor" />}
       {data && <iframe title={baseName(path)} src={data} className="min-h-0 w-full flex-1 bg-white" />}
     </>
   );
@@ -93,9 +94,16 @@ export function PdfApp({ path, size }: P) {
 
 export function InfoApp({ path, size }: P) {
   const { open } = useDesk();
-  const [copied, setCopied] = useState(false);
+  const [note, setNote] = useState("");
   const kind = classify(baseName(path));
-  const cmd = `curl -C - -O "${originalUrl(path)}"`;
+  const download = async () => {
+    try {
+      saveToComputer(baseName(path), (await loadRaw(path)).bytes);
+      setNote("İndirme başlatıldı.");
+    } catch (e) {
+      setNote((e as Error).message);
+    }
+  };
   return (
     <>
       <FileBar path={path} size={size} />
@@ -109,37 +117,22 @@ export function InfoApp({ path, size }: P) {
             </p>
           </div>
         </div>
-        {isLocal(path) && (
-          <button className="btn mt-4" onClick={() => open("text", { path, size })}>
-            Metin olarak dene
-          </button>
-        )}
-        <div hidden={isLocal(path)}>
         <p className="mt-4 text-sm">
-          Bu tür tarayıcıda önizlenmiyor. NASA&apos;dan doğrudan indirebilir veya komutu kendi terminalinizde
-          çalıştırabilirsiniz.
+          Bu tür için yerleşik önizleme yok. Dosyayı bilgisayarınıza indirip kendi programınızda açabilirsiniz;
+          NASA&apos;daki özgün bağlantı da isteğe bağlıdır.
         </p>
-        <pre className="mt-3 overflow-x-auto rounded-[3px] bg-lab p-3 font-mono text-xs text-[#d5e6e2]">{cmd}</pre>
         <div className="mt-3 flex flex-wrap gap-2">
-          <a className="btn" href={originalUrl(path)} target="_blank" rel="noreferrer">
-            NASA&apos;dan indir
-          </a>
-          <button
-            className="btn"
-            onClick={() =>
-              navigator.clipboard
-                ?.writeText(cmd)
-                .then(() => setCopied(true))
-                .catch(() => setCopied(false))
-            }
-          >
-            {copied ? "Kopyalandı" : "Komutu kopyala"}
-          </button>
+          <button className="btn" onClick={download}>Bilgisayara indir</button>
           <button className="btn" onClick={() => open("text", { path, size })}>
             Metin olarak dene
           </button>
+          {!isLocal(path) && (
+            <a className="btn" href={originalUrl(path)} target="_blank" rel="noreferrer">
+              NASA&apos;da aç
+            </a>
+          )}
         </div>
-        </div>
+        {note && <p role="status" className="mt-3 text-sm text-soft">{note}</p>}
       </div>
     </>
   );

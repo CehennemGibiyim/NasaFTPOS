@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { baseName, classify, formatBytes, KIND_LABEL, relativeDay, type Entry, type Kind, type Listing } from "@/lib/archive";
-import { api, listUrl } from "@/lib/client";
+import { baseName, classify, formatBytes, KIND_LABEL, relativeDay, type Entry, type Kind } from "@/lib/archive";
+import { listDirectory } from "@/lib/nasa";
 import { useDesk } from "../desk";
 import { KindIcon } from "../ui";
 
@@ -26,7 +26,7 @@ export function ScanApp({ path }: { path: string }) {
     for (let i = 0; i < count && queue.current.length && !c.signal.aborted; i++) {
       const dir = queue.current[0];
       try {
-        const { entries } = await api<Listing>(listUrl(dir), { signal: c.signal });
+        const { entries } = await listDirectory(dir, { signal: c.signal });
         queue.current.shift();
         queue.current.push(...entries.filter((e) => e.d).map((e) => `${dir}${e.n}/`));
         setFiles((f) => [...f, ...entries.filter((e) => !e.d).map((e) => ({ ...e, path: dir + e.n }))]);

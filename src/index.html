@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0203" />
+    <meta
+      name="description"
+      content="NASA HEASARC FTP arşivini pencereli bir masaüstünde gezin, FITS verisini ve uzay görüntülerini tamamen tarayıcıda ve sunucusuz olarak işleyin."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>NasaFTPOS — HEASARC Masaüstü: NASA Yüksek Enerji Arşivi</title>
+    <script>
+      if (location.protocol === "file:") {
+        window.addEventListener("DOMContentLoaded", function () {
+          var root = document.getElementById("root");
+          if (root) {
+            root.innerHTML =
+              '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a0203;color:#e4e9e8;font-family:system-ui,sans-serif;padding:24px">' +
+              '<div style="max-width:520px;background:#12201f;border:1px solid #175054;border-radius:6px;padding:24px;line-height:1.6">' +
+              '<h1 style="margin:0 0 12px;font-size:20px;color:#ff9a3c">NasaFTPOS — HEASARC Masaüstü</h1>' +
+              '<p style="margin:0 0 12px">Bu uygulama sunucusuz, statik bir web sayfasıdır ve GitHub Pages üzerinde doğrudan çalışır.</p>' +
+              '<p style="margin:0 0 12px">Yerel bilgisayarınızda dosya çift tıklayarak (<code>file://</code>) açmak yerine:</p>' +
+              '<ul style="margin:0 0 12px;padding-left:20px">' +
+              '<li>GitHub Pages adresinden açın: <code>https://cehennemgibiyim.github.io/NasaFTPOS/</code></li>' +
+              '<li>Veya klasörünüzde <code>python3 -m http.server 8000</code> çalıştırıp yerel sayfa adresini tarayıcıda açın.</li>' +
+              '</ul></div></div>';
+          }
+        });
+      }
+    </script>
+  </head>
+  <body class="font-sans text-ink antialiased">
+    <div id="root"></div>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>

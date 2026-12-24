@@ -1,18 +1,10 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { baseName, classify, formatBytes, KIND_LABEL, relativeDay, type Kind, type Listing } from "@/lib/archive";
-import { listUrl, useApi } from "@/lib/client";
+import { baseName, classify, formatBytes, KIND_LABEL, relativeDay } from "@/lib/archive";
+import { useListing, useLocalStats } from "@/lib/client";
 import { burstImage, burstPath, missionOf } from "@/lib/missions";
 import { useDesk } from "../desk";
 import { ArchiveImg, Busy, KindIcon, Problem } from "../ui";
-
-type Stats = {
-  dirs: number;
-  files: number;
-  bytes: number;
-  kinds: { kind: Kind; n: number }[];
-  recent: { path: string; visitedAt: string }[];
-};
 
 function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
@@ -46,7 +38,7 @@ function Bursts() {
   const { open, openPath } = useDesk();
   const thisYear = new Date().getUTCFullYear();
   const [year, setYear] = useState(thisYear);
-  const { data, error, loading, reload } = useApi<Listing>(listUrl(burstPath(year)));
+  const { data, error, loading, reload } = useListing(burstPath(year));
   const dirs = data?.entries.filter((e) => /^bn\d+$/.test(e.n)) ?? [];
   const latest = dirs.slice(-3).reverse();
   return (
@@ -93,7 +85,7 @@ function Bursts() {
 
 function Movers() {
   const { openPath } = useDesk();
-  const { data, error, loading, reload } = useApi<Listing>(listUrl(""));
+  const { data, error, loading, reload } = useListing("");
   const rows = (data?.entries.filter((e) => e.d && e.m) ?? [])
     .sort((a, b) => (a.m! < b.m! ? 1 : -1))
     .slice(0, 8);
@@ -156,7 +148,7 @@ function Marks() {
 
 function Index() {
   const { openPath, open } = useDesk();
-  const { data, error, reload, loading } = useApi<Stats>("/api/stats");
+  const { data, error, reload, loading } = useLocalStats();
   useEffect(() => {
     // İlk açılışta klasörler sayımdan sonra gelir; kısa bir süre sonra bir kez daha sayılır.
     const first = setTimeout(() => reload(), 5000);
