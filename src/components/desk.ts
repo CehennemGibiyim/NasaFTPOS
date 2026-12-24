@@ -6,6 +6,7 @@ export type AppId =
   | "explorer"
   | "gallery"
   | "skyMap"
+  | "planetMap"
   | "missions"
   | "search"
   | "terminal"

@@ -49,6 +49,7 @@ import { PackageApp } from "./apps/PackageApp";
 import { Monitor } from "./apps/Monitor";
 import { ScanApp } from "./apps/ScanApp";
 import { SkyMap } from "./apps/SkyMap";
+import { SpaceAtlas } from "./apps/SpaceAtlas";
 import { Catalogs } from "./apps/Catalogs";
 import { WebApp } from "./apps/WebApp";
 import { programOf } from "@/lib/programs";
@@ -61,6 +62,7 @@ const LAUNCHERS: { app: AppId; label: string; icon: LucideIcon }[] = [
   { app: "disk", label: "Diskim", icon: HardDrive },
   { app: "gallery", label: "Galeri", icon: Images },
   { app: "skyMap", label: "Harita", icon: Globe },
+  { app: "planetMap", label: "Gezegenler", icon: Orbit },
   { app: "missions", label: "Görevler", icon: Orbit },
   { app: "search", label: "Ara", icon: Search },
   { app: "terminal", label: "Terminal", icon: SquareTerminal },
@@ -74,6 +76,7 @@ const SPEC: Record<AppId, { title: string; w: number; h: number; single?: boolea
   explorer: { title: "Dosyalar", w: 720, h: 520 },
   gallery: { title: "Galeri", w: 900, h: 620, single: true },
   skyMap: { title: "Gökyüzü Haritası", w: 1100, h: 700, single: true },
+  planetMap: { title: "Güneş Sistemi, Gezegenler ve Galaksiler", w: 1100, h: 700, single: true },
   missions: { title: "Görevler", w: 860, h: 600, single: true },
   search: { title: "Ara", w: 640, h: 500, single: true },
   terminal: { title: "Terminal", w: 700, h: 440, single: true },
@@ -196,6 +199,7 @@ const AppHost = memo(function AppHost({
     case "explorer": return <Explorer start={path} setTitle={setTitle} />;
     case "gallery": return <Gallery />;
     case "skyMap": return <SkyMap />;
+    case "planetMap": return <SpaceAtlas />;
     case "missions": return <Missions />;
     case "search": return <SearchApp />;
     case "terminal": return <Terminal start={props.prog} />;
