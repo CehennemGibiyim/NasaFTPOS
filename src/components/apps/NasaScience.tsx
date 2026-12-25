@@ -28,6 +28,8 @@ import {
   NASA_CATALOG,
   NASA_CENTERS,
   NASA_MISSIONS,
+  NASA_OPEN_DATA_TIMEOUT_MS,
+  NasaOpenDataTimeoutError,
   queryNasaOpenData,
   searchNasaOffline,
 } from "@/lib/nasaCatalog";
@@ -47,7 +49,7 @@ import {
 type View = "missions" | "centers" | "media" | "live";
 type DomainFilter = NasaDomain | "all";
 type StatusFilter = NasaStatus | "all";
-type LivePhase = "idle" | "loading" | "success" | "error";
+type LivePhase = "idle" | "loading" | "success" | "error" | "cancelled";
 type LiveState = {
   phase: LivePhase;
   query: string;
@@ -58,6 +60,16 @@ type LiveState = {
 type OfflineFallback = { query: string; missions: NasaMission[]; centers: NasaCenter[] } | null;
 
 const IDLE_LIVE: LiveState = { phase: "idle", query: "", count: 0, datasets: [], message: "" };
+const cancelLiveState = (current: LiveState): LiveState =>
+  current.phase === "loading"
+    ? { ...current, phase: "cancelled", count: 0, datasets: [], message: "Sorgu iptal edildi." }
+    : current;
+const isLiveNetworkOrTimeoutError = (error: unknown) =>
+  error instanceof Error && (
+    error.name === "AbortError" ||
+    error.name === "TimeoutError" ||
+    /failed to fetch|networkerror|timeout|abort|zaman aşımı|ulaşılamadı/i.test(error.message)
+  );
 const domainColor = (domain: NasaDomain) => NASA_DOMAINS.find((item) => item.id === domain)?.color ?? "#8cc8ff";
 
 function DomainBadges({ domains }: { domains: NasaDomain[] }) {
@@ -414,23 +426,27 @@ export function NasaScience() {
   };
   const openCenter = (id: string) => {
     setSelectedCenterId(id);
-    setView("centers");
+    changeView("centers");
     setQuery("");
     setDomain("all");
     setStatus("all");
   };
   const openMission = (id: string) => {
     setSelectedMissionId(id);
-    setView("missions");
+    changeView("missions");
     setQuery("");
     setDomain("all");
     setStatus("all");
   };
-  const runLive = async (event: FormEvent) => {
-    event.preventDefault();
-    const q = liveQuery.trim();
+  const invalidateLive = () => {
+    requestRef.current += 1;
     abortRef.current?.abort();
-    const request = ++requestRef.current;
+    abortRef.current = null;
+  };
+  const runLiveQuery = async (rawQuery: string) => {
+    const q = rawQuery.trim();
+    invalidateLive();
+    const request = requestRef.current;
     if (!q) {
       setLive({ ...IDLE_LIVE, phase: "error", message: "Canlı sorgu için en az bir arama terimi girin." });
       setFallback(null);
@@ -441,32 +457,53 @@ export function NasaScience() {
     setLive({ phase: "loading", query: q, count: 0, datasets: [], message: "" });
     setFallback(null);
     try {
-      const result = await queryNasaOpenData(q, controller.signal);
+      const result = await queryNasaOpenData(q, controller.signal, { timeoutMs: NASA_OPEN_DATA_TIMEOUT_MS });
       if (request !== requestRef.current) return;
       if (abortRef.current === controller) abortRef.current = null;
       setLive({ phase: "success", query: q, count: result.count, datasets: result.datasets, message: "" });
     } catch (error) {
       if (request !== requestRef.current) return;
       if (abortRef.current === controller) abortRef.current = null;
+      if (controller.signal.aborted) {
+        setFallback(null);
+        setLive({ phase: "cancelled", query: q, count: 0, datasets: [], message: "Sorgu iptal edildi." });
+        return;
+      }
       const message =
-        error instanceof Error && /failed to fetch|networkerror|timeout|aborted/i.test(error.message)
-          ? "NASA Open Data’a ulaşılamadı; ağ veya CORS kısıtı oluştu."
-          : error instanceof Error
-            ? error.message
-            : "NASA Open Data sorgusu başarısız oldu.";
+        error instanceof NasaOpenDataTimeoutError
+          ? error.message
+          : isLiveNetworkOrTimeoutError(error)
+            ? "NASA Open Data’a ulaşılamadı; ağ, zaman aşımı veya CORS kısıtı oluştu."
+            : error instanceof Error
+              ? error.message
+              : "NASA Open Data sorgusu başarısız oldu.";
       const offline = searchNasaOffline(q);
       setFallback({ query: q, ...offline });
       setLive({ phase: "error", query: q, count: 0, datasets: [], message });
     }
+  };
+  const runLive = (event: FormEvent) => {
+    event.preventDefault();
+    void runLiveQuery(liveQuery);
+  };
+  const retryLive = () => {
+    const q = live.query.trim();
+    if (!q) return;
+    setLiveQuery(q);
+    void runLiveQuery(q);
+  };
+  const cancelLive = () => {
+    invalidateLive();
+    setFallback(null);
+    setLive(cancelLiveState);
   };
 
   const changeView = (next: View) => {
     setView(next);
     if (next !== "media") setMediaOpenId(null);
     if (next !== "live") {
-      requestRef.current += 1;
-      abortRef.current?.abort();
-      abortRef.current = null;
+      invalidateLive();
+      setLive(cancelLiveState);
     }
   };
   const openMedia = (id: string) => {
@@ -728,9 +765,14 @@ export function NasaScience() {
                 {live.phase === "loading" ? <RefreshCw className="size-4 animate-spin" /> : <Wifi className="size-4" />}
                 {live.phase === "loading" ? "Sorgulanıyor" : "Canlı dataset ara"}
               </button>
+              {live.phase === "loading" && (
+                <button type="button" className="btn border-white/15 bg-white/5 text-white/75 hover:bg-white/10" onClick={cancelLive}>
+                  <WifiOff className="size-4" /> Sorguyu iptal et
+                </button>
+              )}
             </form>
-            <p className="mt-2 text-[11px] text-white/35">Kaynak: {NASA_CATALOG_META.liveApiUrl} · 12 kayıt · her denemede 12 sn zaman aşımı</p>
-            <p className="mt-1 text-[10px] leading-relaxed text-white/30">Doğrudan erişim başarısız olursa mevcut CORS yedekleri yalnızca bu istek sırasında denenebilir; sorgu metni ilgili hizmetlere iletilebilir.</p>
+            <p className="mt-2 text-[11px] text-white/35">Kaynak: {NASA_CATALOG_META.liveApiUrl} · 12 kayıt · toplam sorgu için {NASA_OPEN_DATA_TIMEOUT_MS / 1000} sn zaman aşımı</p>
+            <p className="mt-1 text-[10px] leading-relaxed text-white/30">Doğrudan erişim başarısız olursa mevcut CORS yedekleri yalnızca bu istek sırasında denenebilir; sorgu metni ilgili hizmetlere iletilebilir. İptal edebilir veya hatalı sorguyu “Tekrar dene” ile yeniden başlatabilirsiniz; otomatik istek yapılmaz.</p>
           </section>
 
           {live.phase === "idle" && (
@@ -750,6 +792,23 @@ export function NasaScience() {
           {live.phase === "loading" && (
             <div role="status" className="mt-3 rounded-[4px] border border-white/10 p-4 text-sm text-white/60">
               <RefreshCw className="mr-2 inline size-4 animate-spin text-sky-300" /> NASA Open Data sorgulanıyor. Offline katalog değiştirilmiyor.
+            </div>
+          )}
+
+          {live.phase === "cancelled" && (
+            <div role="status" className="mt-3 rounded-[4px] border border-white/10 bg-white/[0.025] p-3">
+              <div className="flex items-start gap-2">
+                <WifiOff className="mt-0.5 size-5 shrink-0 text-white/45" />
+                <div>
+                  <h3 className="font-cond text-base font-semibold text-white/75">Sorgu iptal edildi</h3>
+                  <p className="mt-1 text-xs text-white/45">{live.message} Offline katalog değiştirilmedi.</p>
+                  {live.query && (
+                    <button type="button" className="btn mt-3 border-sky-300/25 bg-sky-300/10 text-sky-100" onClick={retryLive}>
+                      <RefreshCw className="size-4" /> Tekrar dene
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
           )}
 
@@ -781,7 +840,14 @@ export function NasaScience() {
                   ) : (
                     <p className="mt-2 text-xs text-white/45">Offline katalogda da eşleşme yok. Arama terimini değiştirebilirsiniz.</p>
                   )}
-                  <button type="button" className="btn mt-3 border-white/15 bg-white/5 text-white/75" onClick={() => { setQuery(fallback.query); setDomain("all"); setStatus("all"); changeView("missions"); }}>Offline görev kataloğunu aç</button>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {live.query && (
+                      <button type="button" className="btn border-sky-300/25 bg-sky-300/10 text-sky-100" onClick={retryLive}>
+                        <RefreshCw className="size-4" /> Tekrar dene
+                      </button>
+                    )}
+                    <button type="button" className="btn border-white/15 bg-white/5 text-white/75" onClick={() => { setQuery(fallback.query); setDomain("all"); setStatus("all"); changeView("missions"); }}>Offline görev kataloğunu aç</button>
+                  </div>
                 </div>
               )}
             </div>
