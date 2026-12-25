@@ -10,7 +10,14 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import { ImageLab } from "./ImageLab";
 import {
@@ -24,13 +31,13 @@ import {
 import type { NasaMedia } from "@/lib/nasaTypes";
 import type { Raster } from "@/lib/imaging";
 
-function MediaCard({ item, onOpen }: { item: NasaMediaItem; onOpen: () => void }) {
+function MediaCard({ item, onOpen }: { item: NasaMediaItem; onOpen: (trigger: HTMLButtonElement) => void }) {
   const { media, mission } = item;
   const poster = nasaMediaPoster(media);
   return (
     <button
       type="button"
-      onClick={onOpen}
+      onClick={(event) => onOpen(event.currentTarget)}
       className="group overflow-hidden rounded-[4px] border border-white/10 bg-white/[0.035] text-left transition-colors hover:border-sky-300/40 hover:bg-sky-300/[0.07]"
       aria-label={`${media.title} yerel medyasını aç`}
     >
@@ -199,40 +206,150 @@ type NasaMediaGalleryProps = {
   onSelectedIdChange?: (id: string | null) => void;
 };
 
+const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "video[controls]",
+  '[tabindex]:not([tabindex="-1"])',
+].join(",");
+
 export function NasaMediaGallery({ items, selectedId: controlledSelectedId, onSelectedIdChange }: NasaMediaGalleryProps) {
   const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
   const selectedId = controlledSelectedId !== undefined ? controlledSelectedId : internalSelectedId;
   const selected = items.find((item) => item.media.id === selectedId) ?? null;
-  const setSelectedId = (id: string | null) => {
+  const setSelectedId = useCallback((id: string | null) => {
     if (onSelectedIdChange) onSelectedIdChange(id);
     if (controlledSelectedId === undefined) setInternalSelectedId(id);
-  };
+  }, [controlledSelectedId, onSelectedIdChange]);
+  const closeModal = useCallback(() => setSelectedId(null), [setSelectedId]);
+  const restoreFocus = useCallback(() => {
+    if (!wasOpenRef.current) return;
+    wasOpenRef.current = false;
+    const target = returnFocusRef.current;
+    returnFocusRef.current = null;
+    if (target && target !== document.body && target.isConnected) target.focus();
+    else {
+      const search = document.querySelector<HTMLElement>('[aria-label="Yerel medyada ara"]');
+      const activeTab = document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+      (search ?? activeTab)?.focus();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!selected) {
+      restoreFocus();
+      return;
+    }
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      if (!returnFocusRef.current) {
+        const active = document.activeElement;
+        returnFocusRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
+      }
+    }
+    const frame = requestAnimationFrame(() => closeButtonRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [selected, restoreFocus]);
+
+  useEffect(() => () => restoreFocus(), [restoreFocus]);
 
   useEffect(() => {
     if (!selected) return;
-    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setSelectedId(null); };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [selected, onSelectedIdChange]);
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        closeModal();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+        .filter((element) => element.getClientRects().length > 0);
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      const outside = active === dialog || !dialog.contains(active);
+      if (event.shiftKey && (active === first || outside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || outside)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [selected, closeModal]);
+
+  const onGridKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
+    const cards = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button[aria-label$="yerel medyasını aç"]'));
+    const current = cards.indexOf(document.activeElement as HTMLButtonElement);
+    if (current < 0 || !cards.length) return;
+    event.preventDefault();
+    let next = current;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (current + 1) % cards.length;
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (current - 1 + cards.length) % cards.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = cards.length - 1;
+    cards[next]?.focus();
+  };
 
   return (
     <>
-      <div className="grid gap-2 @sm:grid-cols-2 @xl:grid-cols-3">
-        {items.map((item) => <MediaCard key={item.media.id} item={item} onOpen={() => setSelectedId(item.media.id)} />)}
+      <div
+        className="grid gap-2 @sm:grid-cols-2 @xl:grid-cols-3"
+        role="group"
+        aria-label="Yerel medya kartları; ok tuşlarıyla gezinebilirsiniz"
+        onKeyDown={onGridKeyDown}
+      >
+        {items.map((item) => (
+          <MediaCard
+            key={item.media.id}
+            item={item}
+            onOpen={(trigger) => {
+              returnFocusRef.current = trigger;
+              setSelectedId(item.media.id);
+            }}
+          />
+        ))}
       </div>
       {selected && typeof document !== "undefined" && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={selected.media.title} onMouseDown={(e) => { if (e.target === e.currentTarget) setSelectedId(null); }}>
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) closeModal(); }}
+        >
           <div className="flex max-h-[92vh] w-full max-w-6xl min-h-0 flex-col overflow-hidden rounded-[5px] border border-white/20 bg-[#07111d] shadow-2xl">
             <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/10 bg-[#0d1b2b] p-3">
               <div>
                 <p className="font-mono text-[10px] tracking-[0.14em] text-sky-300/80">YEREL MEDYA ÇALIŞMA ALANI</p>
-                <h3 className="mt-1 font-cond text-lg font-semibold text-white">{selected.media.title}</h3>
+                <h3 id={titleId} className="mt-1 font-cond text-lg font-semibold text-white">{selected.media.title}</h3>
                 <p className="mt-0.5 text-xs text-white/45">{selected.mission.name}</p>
               </div>
-              <button type="button" className="btn border-white/15 bg-white/5 text-white" onClick={() => setSelectedId(null)} aria-label="Medya penceresini kapat"><X className="size-4" /></button>
+              <button ref={closeButtonRef} type="button" className="btn border-white/15 bg-white/5 text-white" onClick={closeModal} aria-label="Medya penceresini kapat"><X className="size-4" /></button>
             </div>
             <div className="flex min-h-0 flex-1 flex-col">
-              {selected.media.kind === "video" ? <VideoWorkspace media={selected.media} onClose={() => setSelectedId(null)} /> : <ImageWorkspace media={selected.media} onClose={() => setSelectedId(null)} />}
+              {selected.media.kind === "video" ? <VideoWorkspace media={selected.media} onClose={closeModal} /> : <ImageWorkspace media={selected.media} onClose={closeModal} />}
             </div>
           </div>
         </div>,
