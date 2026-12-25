@@ -19,7 +19,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
+  lazy,
   memo,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -50,11 +52,12 @@ import { DiskApp } from "./apps/DiskApp";
 import { PackageApp } from "./apps/PackageApp";
 import { Monitor } from "./apps/Monitor";
 import { ScanApp } from "./apps/ScanApp";
-import { SkyMap } from "./apps/SkyMap";
 import { Catalogs } from "./apps/Catalogs";
 import { WebApp } from "./apps/WebApp";
 import { programOf } from "@/lib/programs";
 import { InfoApp, PdfApp, TextApp } from "./apps/FileApps";
+
+const LazySkyMap = lazy(() => import("./apps/SkyMap").then((module) => ({ default: module.SkyMap })));
 
 const LAUNCHERS: { app: AppId; label: string; icon: LucideIcon }[] = [
   { app: "control", label: "Kontrol", icon: Gauge },
@@ -199,7 +202,11 @@ const AppHost = memo(function AppHost({
     case "control": return <ControlPanel />;
     case "explorer": return <Explorer start={path} setTitle={setTitle} />;
     case "gallery": return <Gallery />;
-    case "skyMap": return <SkyMap />;
+    case "skyMap": return (
+      <Suspense fallback={<div role="status" className="grid min-h-0 flex-1 place-items-center p-6 text-sm text-white/60">Harita yükleniyor…</div>}>
+        <LazySkyMap />
+      </Suspense>
+    );
     case "missions": return <Missions />;
     case "nasaScience": return <NasaScience />;
     case "search": return <SearchApp />;
