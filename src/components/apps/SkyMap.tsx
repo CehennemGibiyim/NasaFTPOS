@@ -1,6 +1,6 @@
 "use client";
 import { Box, Globe, Info, Orbit, Search, Star, Sun } from "lucide-react";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import {
   filterSkyObjects,
   findSkyObject,
@@ -13,12 +13,18 @@ import {
   SKY_OBJECTS,
   type SkyObject,
 } from "@/lib/skyMap";
-import { Galaxy3D } from "./Galaxy3D";
 import { SkyAtlas } from "./SkyAtlas";
-import { SpaceAtlas, type SpaceMode } from "./SpaceAtlas";
+import type { SpaceMode } from "./SpaceAtlas";
+
+const LazyGalaxy3D = lazy(() => import("./Galaxy3D").then((module) => ({ default: module.Galaxy3D })));
+const LazySpaceAtlas = lazy(() => import("./SpaceAtlas").then((module) => ({ default: module.SpaceAtlas })));
 
 type MapTab = "atlas" | "galaxy" | SpaceMode;
 const SIDEBAR_LIMIT = 100;
+
+function ViewerLoading({ label }: { label: string }) {
+  return <div role="status" className="grid min-h-0 flex-1 place-items-center p-6 text-sm text-white/55">{label}</div>;
+}
 
 export function SkyMap() {
   const [tab, setTab] = useState<MapTab>("atlas");
@@ -138,20 +144,24 @@ export function SkyMap() {
       </header>
 
       {spaceMode ? (
-        <SpaceAtlas
-          mode={spaceMode}
-          onModeChange={changeTab}
-          query={query}
-          onQueryChange={setQuery}
-          showHeader={false}
-        />
+        <Suspense fallback={<ViewerLoading label="Uzay atlası yükleniyor…" />}>
+          <LazySpaceAtlas
+            mode={spaceMode}
+            onModeChange={changeTab}
+            query={query}
+            onQueryChange={setQuery}
+            showHeader={false}
+          />
+        </Suspense>
       ) : (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col @lg:flex-row">
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {tab === "atlas" ? (
               <SkyAtlas objects={atlasObjects} selected={selected} onSelect={select} onReset={clearSelection} />
             ) : (
-              <Galaxy3D objects={objects} selected={selected} onSelect={select} onReset={clearSelection} />
+              <Suspense fallback={<ViewerLoading label="3B Samanyolu yükleniyor…" />}>
+                <LazyGalaxy3D objects={objects} selected={selected} onSelect={select} onReset={clearSelection} />
+              </Suspense>
             )}
           </div>
 
