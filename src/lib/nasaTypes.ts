@@ -16,6 +16,9 @@ export type NasaMediaSource = {
   type: string;
 };
 
+export type NasaMediaProvenanceStatus = "official-page-verified" | "mirror-derived";
+export type NasaMediaLicenseStatus = "nasa-guidelines" | "unverified-mirror";
+
 export type NasaMedia = {
   id: string;
   kind: NasaMediaKind;
@@ -43,6 +46,12 @@ export type NasaMedia = {
   sourceBytes?: number;
   sourceSha256?: string;
   processing?: string;
+  /** How the local source/derivative was obtained and what source-page checks were performed. */
+  provenanceStatus: NasaMediaProvenanceStatus;
+  /** License review state; this is metadata, not a legal clearance. */
+  licenseStatus: NasaMediaLicenseStatus;
+  /** Human-readable audit note shown with the media provenance. */
+  provenanceNote: string;
 };
 
 export type NasaMission = {

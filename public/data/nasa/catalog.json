@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026-12-24-media.2",
+  "catalogVersion": "2026-12-24-provenance.1",
   "generatedAt": "2026-12-24",
   "coverage": {
     "kind": "curated-research-snapshot",
@@ -9,7 +9,7 @@
   },
   "mediaPolicy": {
     "localProcessingRequired": true,
-    "note": "Her katalog medya kaydı local: true ve paketlenmiş yerel dosyaya bağlıdır. Dış URL’ler yalnızca resmî provenance veya indirilen kaynak ayna içindir; oynatıcıya yönlendirmez. Yerel kopya, thumbnail/poster/video türevleri, kaynak, kredi, kullanım koşulu ve SHA-256 bilgileri public/data/nasa/media/manifest.json içinde tutulur."
+    "note": "Her katalog medya kaydı local: true ve paketlenmiş yerel dosyaya bağlıdır. Dış URL’ler yalnızca resmî provenance veya indirilen kaynak ayna içindir; oynatıcıya yönlendirmez. provenanceStatus, licenseStatus ve provenanceNote alanları kaynak sayfasının ne ölçüde kontrol edildiğini ve lisans incelemesinin hangi nedenle açık kaldığını gösterir. Yerel dosya checksum’ları manifest içinde tutulur; resmî binary ile byte-level eşitlik ayrı bir iddia değildir."
   },
   "sources": [
     {
@@ -88,6 +88,20 @@
       "url": "https://data.nasa.gov/api/3/action/package_search",
       "retrievedAt": "2026-12-24",
       "note": "Canlı sorgu yalnızca kullanıcı başlattığında dataset metadata'sı arar; görev durum API'si değildir."
+    },
+    {
+      "id": "terra-mission-end",
+      "name": "NASA Science — NASA’s Terra Mission to End",
+      "url": "https://science.nasa.gov/blogs/science-news/2026/11/17/nasas-terra-mission-to-end/",
+      "retrievedAt": "2026-12-24",
+      "note": "Yeni bilim verisi alımının 1 Aralık 2026’da sona ereceğini ve Ocak 2027’de tüm sistemlerin kapatılmasının planlandığını bildirir."
+    },
+    {
+      "id": "terra-data-alert",
+      "name": "NASA Earthdata — New Terra Observations Ended on December 1, 2026",
+      "url": "https://www.earthdata.nasa.gov/data/alerts-outages/new-terra-observations-ended-december-1-2026",
+      "retrievedAt": "2026-12-24",
+      "note": "1 Aralık 2026 itibarıyla yeni gözlemlerin sona erdiğini ve tarihi veri ürünlerinin erişilebilir kalacağını doğrular."
     }
   ],
   "centers": [
@@ -1237,7 +1251,7 @@
           "sourceUrl": "https://science.nasa.gov/mission/hubble/overview/about-hubble/",
           "originalUrl": "https://science.nasa.gov/wp-content/uploads/2023/04/28045752710-6a9cca2c72-k-jpg.webp",
           "credit": "NASA",
-          "license": "NASA source; see NASA media use guidelines",
+          "license": "NASA media use guidelines; third-party rights may apply",
           "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
           "local": true,
           "description": "Hubble Space Telescope’ın Dünya yörüngesinden görüntülenmesi; NASA Science About Hubble sayfasındaki görselin yerel JPEG kopyası.",
@@ -1245,7 +1259,10 @@
           "height": 1361,
           "bytes": 170080,
           "sha256": "9781d53a0040880116f3d26b3926e985ead6f6fe17ea028a8d4ac87f30517aae",
-          "processing": "Yerel JPEG kopya ve 632×420 thumbnail; kaynak sayfadaki özgün görsel WebP formatındadır."
+          "processing": "Yerel JPEG kopya ve 632×420 thumbnail; kaynak sayfadaki özgün görsel WebP formatındadır.",
+          "provenanceStatus": "official-page-verified",
+          "licenseStatus": "nasa-guidelines",
+          "provenanceNote": "Resmî kaynak sayfası ve görsel bağlantısı 2026-12-24 tarihinde kontrol edildi; yerel dosyanın resmî binary ile byte-level eşleşmesi doğrulanmadı."
         }
       ]
     },
@@ -1287,7 +1304,7 @@
           "sourceUrl": "https://science.nasa.gov/mission/webb/about-overview/",
           "originalUrl": "https://science.nasa.gov/wp-content/uploads/2023/06/webb-observatory-jpeg.webp",
           "credit": "NASA",
-          "license": "NASA source; see NASA media use guidelines",
+          "license": "NASA media use guidelines; third-party rights may apply",
           "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
           "local": true,
           "description": "NASA Science Webb Overview sayfasındaki etiketli gözlemevi alt sistemleri şemasının yerel JPEG kopyası.",
@@ -1295,7 +1312,10 @@
           "height": 1333,
           "bytes": 285629,
           "sha256": "95e7cc056b4c363668eb59a0737f6c366aa28ca33d64f40c0429f6ca81d107b9",
-          "processing": "Yerel JPEG kopya ve 630×420 thumbnail; kaynak sayfadaki özgün görsel WebP formatındadır."
+          "processing": "Yerel JPEG kopya ve 630×420 thumbnail; kaynak sayfadaki özgün görsel WebP formatındadır.",
+          "provenanceStatus": "official-page-verified",
+          "licenseStatus": "nasa-guidelines",
+          "provenanceNote": "Resmî kaynak sayfası ve görsel bağlantısı 2026-12-24 tarihinde kontrol edildi; yerel dosyanın resmî binary ile byte-level eşleşmesi doğrulanmadı."
         }
       ]
     },
@@ -1888,7 +1908,7 @@
           "sourceUrl": "https://science.nasa.gov/photojournal/annotated-version-of-perseverance-selfie-with-sample-tubes/",
           "originalUrl": "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia25/pia25735/PIA25735.jpg",
           "credit": "NASA/JPL-Caltech/MSSS",
-          "license": "NASA source; see NASA media use guidelines",
+          "license": "NASA media use guidelines; third-party rights may apply",
           "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
           "local": true,
           "description": "Three Forks sample depot’taki dokuz örnek tüpünün işaretli Perseverance selfie’si; NASA PIA25735’in yerel 1024×957 rendition’ı.",
@@ -1896,7 +1916,10 @@
           "height": 957,
           "bytes": 174265,
           "sha256": "f37562dfeee8aa34607aa26d85f707a221d733c8e7674babc758c0ee7e6d3e58",
-          "processing": "Yerel 1024×957 JPEG rendition ve 449×420 thumbnail; özgün PIA25735 JPEG bağlantısı provenance olarak korunur."
+          "processing": "Yerel 1024×957 JPEG rendition ve 449×420 thumbnail; özgün PIA25735 JPEG bağlantısı provenance olarak korunur.",
+          "provenanceStatus": "official-page-verified",
+          "licenseStatus": "nasa-guidelines",
+          "provenanceNote": "Resmî kaynak sayfası ve görsel bağlantısı 2026-12-24 tarihinde kontrol edildi; yerel dosyanın resmî binary ile byte-level eşleşmesi doğrulanmadı."
         },
         {
           "id": "perseverance-dust-devil-pia26528",
@@ -1918,10 +1941,10 @@
           "originalUrl": "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia26/pia26528/PIA26528.gif",
           "mirrorUrl": "https://commons.wikimedia.org/wiki/File:PIA26528-Mars-PerseveranceRover-DustDevil-Animation-20250125.gif",
           "credit": "NASA/JPL-Caltech/SSI",
-          "license": "NASA source; see source page and NASA media use guidelines",
+          "license": "Mirror-derived PIA26528 copy; mirror license and third-party rights unverified",
           "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
           "local": true,
-          "description": "Perseverance’ın 25 Ocak 2025’te Jezero krateri kenarında kaydettiği 21 kare; NASA PIA26528 animasyonundan yerel MP4/WebM türevleri.",
+          "description": "Perseverance’ın 25 Ocak 2025’te Jezero krateri kenarında kaydettiği 21 kare; PIA26528 olarak etiketlenmiş Commons kopyasından üretilen yerel MP4/WebM türevleri; resmî NASA binary’si doğrulanmamıştır.",
           "width": 1280,
           "height": 240,
           "durationSeconds": 3.17,
@@ -1929,7 +1952,10 @@
           "sha256": "c6fe6790f2f12dc2542e5f6e3282b711b12cae88b4a546f9a8207f9301964107",
           "sourceBytes": 6118867,
           "sourceSha256": "c7ad07adff374605ef7cf87f2583f784368359a9fe84678a3487fbc01fc32272",
-          "processing": "PIA26528 olarak etiketlenmiş Wikimedia Commons kopyasının 21 çerçevesi 30 fps H.264 MP4 ve VP9 WebM olarak yerel işlendi; poster ilk kareden üretildi. Resmî sayfadaki 21 kare ve 1280×240 metadata ile eşleştirildi; resmî NASA binary’siyle byte-level karşılaştırma yapılamadı."
+          "processing": "PIA26528 olarak etiketlenmiş Wikimedia Commons kopyasının 21 çerçevesi 30 fps H.264 MP4 ve VP9 WebM olarak yerel işlendi; poster ilk kareden üretildi. Resmî sayfadaki 21 kare/1280×240 metadata kontrol edildi; resmî NASA binary’siyle byte-level karşılaştırma yapılmadı.",
+          "provenanceStatus": "mirror-derived",
+          "licenseStatus": "unverified-mirror",
+          "provenanceNote": "Resmî PIA26528 sayfası 21 kare, 1280×240 ve kredi için kontrol edildi. Yerel GIF Commons aynasından edinildi; resmî NASA binary’siyle byte-level karşılaştırma ve ayna lisansı doğrulanamadı."
         }
       ]
     },
@@ -2205,8 +2231,8 @@
       "domains": [
         "earth"
       ],
-      "status": "unknown",
-      "period": "1999–",
+      "status": "archive",
+      "period": "1999–2026 (bilim verisi)",
       "summary": "Dünya’nın kara, okyanus, atmosfer ve enerji bütçesini izleyen çok enstrümanlı platformdur.",
       "url": "https://science.nasa.gov/mission/terra/",
       "centerIds": [
@@ -2225,10 +2251,12 @@
         "MISR",
         "ASTER"
       ],
-      "statusNote": "Güncel işletme durumu resmî EOSDIS duyurularından ayrıca doğrulanmalıdır; snapshot bunu gerçek zamanlı bildirmez.",
+      "statusNote": "Resmî NASA Science duyurusu ve EOSDIS veri uyarısı: yeni bilim verisi alımı 1 Aralık 2026’da sona erdi; tüm sistemlerin Ocak 2027’de kapatılması planlanıyor. Tarihi veri ürünleri erişilebilir kalır. Bu snapshot canlı telemetry değildir; sonraki kapatma ayrıca doğrulanmalıdır.",
       "sourceIds": [
         "science-missions",
-        "eosdis"
+        "eosdis",
+        "terra-mission-end",
+        "terra-data-alert"
       ],
       "media": [
         {
@@ -2240,7 +2268,7 @@
           "sourceUrl": "https://www.earthdata.nasa.gov/news/feature-articles/terra-five-instruments-one-monumental-data-record",
           "originalUrl": "https://earthdata.nasa.gov/s3fs-public/imported/terra_instruments.jpg",
           "credit": "NASA image / NASA Earthdata",
-          "license": "NASA source; see NASA media use guidelines",
+          "license": "NASA media use guidelines; third-party rights may apply",
           "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
           "local": true,
           "description": "NASA Earthdata Terra makalesindeki beş enstrümanın yerlerini gösteren uydu şemasının yerel JPEG kopyası.",
@@ -2248,7 +2276,10 @@
           "height": 375,
           "bytes": 28216,
           "sha256": "e5d7e9b3da565ab9c4a1b491b04ccd3cc78a7cf44170dce4c8ad941b15e71375",
-          "processing": "Yerel 500×375 JPEG kopya ve thumbnail; Earthdata sayfasındaki terra_instruments.jpg görselinin yerel kopyası."
+          "processing": "Yerel 500×375 JPEG kopya ve thumbnail; Earthdata sayfasındaki terra_instruments.jpg görselinin yerel kopyası.",
+          "provenanceStatus": "official-page-verified",
+          "licenseStatus": "nasa-guidelines",
+          "provenanceNote": "Resmî kaynak sayfası ve görsel bağlantısı 2026-12-24 tarihinde kontrol edildi; yerel dosyanın resmî binary ile byte-level eşleşmesi doğrulanmadı."
         }
       ]
     },
