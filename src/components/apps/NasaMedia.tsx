@@ -70,14 +70,19 @@ function MediaCard({ item, onOpen }: { item: NasaMediaItem; onOpen: (trigger: HT
 }
 
 function Provenance({ media }: { media: NasaMedia }) {
+  const isMirrorDerived = media.provenanceStatus === "mirror-derived";
+  const hasUnverifiedMirrorLicense = media.licenseStatus === "unverified-mirror";
   return (
     <div className="shrink-0 border-t border-white/10 bg-black/20 px-3 py-2 text-[11px] leading-relaxed text-white/55">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="text-white/75">Kaynak: {media.credit}</span>
-        <span>Lisans: {media.license}</span>
+        <span className={isMirrorDerived ? "text-amber-200/80" : "text-emerald-200/70"}>
+          {isMirrorDerived ? "Ayna türevi · resmî binary doğrulanmadı" : "Resmî sayfa kontrol edildi"}
+        </span>
+        <span className={hasUnverifiedMirrorLicense ? "text-amber-200/80" : undefined}>Lisans: {media.license}</span>
         {media.licenseUrl && (
           <a href={media.licenseUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sky-300 hover:text-sky-200">
-            Kullanım koşulları <ExternalLink className="size-3" />
+            {hasUnverifiedMirrorLicense ? "NASA genel yönergesi" : "Kullanım koşulları"} <ExternalLink className="size-3" />
           </a>
         )}
       </div>
@@ -87,11 +92,12 @@ function Provenance({ media }: { media: NasaMedia }) {
         </a>
         {media.mirrorUrl && (
           <a href={media.mirrorUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sky-300 hover:text-sky-200">
-            İndirilen kaynak ayna <ExternalLink className="size-3" />
+            {hasUnverifiedMirrorLicense ? "İndirilen ayna (lisans doğrulanmadı)" : "İndirilen kaynak ayna"} <ExternalLink className="size-3" />
           </a>
         )}
         <span className="font-mono text-[10px] text-white/35">Yerel: {media.src}</span>
       </div>
+      {media.provenanceNote && <p className="mt-1 text-white/45">Denetim: {media.provenanceNote}</p>}
       {media.processing && <p className="mt-1 text-white/45">İşleme: {media.processing}</p>}
     </div>
   );

@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { NASA_MISSIONS } from "../src/lib/nasaCatalog.ts";
+import { NASA_CATALOG, NASA_MISSIONS } from "../src/lib/nasaCatalog.ts";
 import { allNasaMedia, filterNasaMedia, nasaMediaSources, nasaMediaUrl } from "../src/lib/nasaMedia.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -45,6 +45,8 @@ test("every catalog media card has a packaged local source and unique id", () =>
 });
 
 test("manifest is a complete, current inventory with real byte counts and hashes", () => {
+  assert.equal(manifest.version, NASA_CATALOG.catalogVersion);
+  assert.equal(manifest.catalogVersion, NASA_CATALOG.catalogVersion);
   const manifestPaths = manifest.assets.map((asset) => asset.path).sort();
   const diskPaths = walk(mediaRoot).filter((path) => !path.endsWith("/manifest.json")).sort();
   assert.deepEqual(manifestPaths, diskPaths);
@@ -67,6 +69,34 @@ test("manifest is a complete, current inventory with real byte counts and hashes
       assert.equal(source.sha256, media.sourceSha256);
     }
   }
+});
+
+test("media provenance and license audit metadata is explicit and synchronized", () => {
+  for (const { media } of mediaItems) {
+    assert.ok(["official-page-verified", "mirror-derived"].includes(media.provenanceStatus), media.id);
+    assert.ok(["nasa-guidelines", "unverified-mirror"].includes(media.licenseStatus), media.id);
+    assert.ok(media.provenanceNote?.length > 20, `${media.id} needs an audit note`);
+    assert.ok(media.licenseUrl, `${media.id} needs a license URL`);
+    const assets = manifest.assets.filter((asset) => asset.catalogMediaId === media.id);
+    assert.ok(assets.length > 0, `missing manifest assets for ${media.id}`);
+    for (const asset of assets) {
+      for (const field of ["license", "provenanceStatus", "licenseStatus", "provenanceNote"]) {
+        assert.equal(asset[field], media[field], `${asset.id} ${field}`);
+      }
+    }
+  }
+
+  const mirror = mediaItems.find(({ media }) => media.id === "perseverance-dust-devil-pia26528").media;
+  assert.equal(mirror.provenanceStatus, "mirror-derived");
+  assert.equal(mirror.licenseStatus, "unverified-mirror");
+  assert.ok(mirror.mirrorUrl);
+  assert.match(mirror.description, /Commons/);
+  assert.match(mirror.description, /25 Ocak 2025/);
+  assert.doesNotMatch(mirror.description, /NASA PIA26528 animasyonundan/);
+  assert.deepEqual(
+    filterNasaMedia(mediaItems, { query: "unverified-mirror" }).map(({ media }) => media.id),
+    [mirror.id],
+  );
 });
 
 test("media search combines Turkish text matching with mission filters", () => {

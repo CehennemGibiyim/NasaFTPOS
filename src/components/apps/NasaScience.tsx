@@ -687,7 +687,7 @@ export function NasaScience() {
                 <h3 className="font-cond text-base font-semibold text-white">Yerel medya çalışma alanı</h3>
                 <p className="mt-1 max-w-3xl text-xs leading-relaxed text-white/55">
                   Görüntüleri mevcut yerel görüntü laboratuvarında açın; videoyu yerel MP4/WebM kaynaklarıyla oynatın.
-                  Dış bağlantılar yalnızca resmî provenance içindir ve oynatıcıya bağımlı değildir.
+                  Dış bağlantılar yalnızca resmî kaynak sayfası veya açıkça işaretli indirme aynası içindir; lisans durumu kayıt bazında gösterilir.
                 </p>
               </div>
             </div>

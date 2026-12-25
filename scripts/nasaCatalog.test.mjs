@@ -38,6 +38,18 @@ test("offline snapshot is versioned, non-exhaustive and internally consistent", 
   }
 });
 
+test("Terra status distinguishes ended observations from planned decommissioning", () => {
+  const terra = NASA_MISSIONS.find((mission) => mission.id === "terra");
+  assert.ok(terra);
+  assert.equal(terra.status, "archive");
+  assert.match(terra.statusNote, /1 Aralık 2026/);
+  assert.match(terra.statusNote, /Ocak 2027/);
+  for (const sourceId of ["terra-mission-end", "terra-data-alert"]) {
+    assert.ok(terra.sourceIds.includes(sourceId));
+    assert.ok(NASA_CATALOG.sources.some((source) => source.id === sourceId));
+  }
+});
+
 test("the public offline artifact is an exact copy of the bundled snapshot", () => {
   const bundled = readFileSync(new URL("../src/data/nasa/catalog.json", import.meta.url), "utf8");
   const published = readFileSync(new URL("../public/data/nasa/catalog.json", import.meta.url), "utf8");
