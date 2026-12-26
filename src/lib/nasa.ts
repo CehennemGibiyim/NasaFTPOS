@@ -223,7 +223,10 @@ export async function fetchRemote(
         return { res, transport: "custom" };
       }
     } catch (e) {
-      if ((e as Error).name === "AbortError" && opts.signal?.aborted) throw e;
+      // The catalog uses a typed timeout reason as well as the browser's
+      // AbortError. An externally aborted signal must stop the fallback chain
+      // regardless of which error object fetch used to reject.
+      if (opts.signal?.aborted) throw e;
     }
   }
 
@@ -237,7 +240,7 @@ export async function fetchRemote(
       lastLiveTransport = "direct";
       return { res, transport: "direct" };
     } catch (e) {
-      if ((e as Error).name === "AbortError" && opts.signal?.aborted) throw e;
+      if (opts.signal?.aborted) throw e;
       // CORS veya ağ engeli — bundan sonra doğrudan denemeyip konsolu kirletme
       directCorsKnownBlocked = true;
     }
@@ -262,7 +265,7 @@ export async function fetchRemote(
       }
       lastErr = new Error(`${px.label} ${res.status}`);
     } catch (e) {
-      if ((e as Error).name === "AbortError" && opts.signal?.aborted) throw e;
+      if (opts.signal?.aborted) throw e;
       lastErr = e;
     }
   }

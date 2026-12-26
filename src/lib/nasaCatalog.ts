@@ -111,16 +111,33 @@ function stringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 }
 
+export class NasaOpenDataResponseError extends Error {
+  constructor(message = "NASA Open Data beklenmeyen bir yanıt döndürdü.") {
+    super(message);
+    this.name = "NasaOpenDataResponseError";
+  }
+}
+
+function normalizedResultCount(value: unknown, fallback: number): number {
+  const candidate = typeof value === "string" && value.trim() ? Number(value) : value;
+  return typeof candidate === "number" && Number.isSafeInteger(candidate) && candidate >= 0
+    ? candidate
+    : fallback;
+}
+
 /**
  * Convert CKAN's intentionally large package records into a small, safe view
  * model. Invalid records are skipped instead of breaking the whole result set.
  */
 export function parseNasaPackageSearch(input: unknown): { count: number; datasets: NasaLiveDataset[] } {
   if (!isRecord(input) || input.success !== true || !isRecord(input.result)) {
-    throw new Error("NASA Open Data beklenmeyen bir yanıt döndürdü.");
+    throw new NasaOpenDataResponseError();
   }
   const result = input.result;
-  const rawResults = Array.isArray(result.results) ? result.results : [];
+  if (!Array.isArray(result.results)) {
+    throw new NasaOpenDataResponseError("NASA Open Data yanıtında dataset listesi bulunamadı.");
+  }
+  const rawResults = result.results;
   const datasets = rawResults.flatMap((raw, index): NasaLiveDataset[] => {
     if (!isRecord(raw)) return [];
     const title = text(raw.title).trim() || text(raw.name).trim();
@@ -164,28 +181,118 @@ export function parseNasaPackageSearch(input: unknown): { count: number; dataset
       },
     ];
   });
-  const count = typeof result.count === "number" && Number.isFinite(result.count) ? result.count : datasets.length;
+  const count = normalizedResultCount(result.count, datasets.length);
   return { count, datasets };
+}
+
+export const NASA_OPEN_DATA_TIMEOUT_MS = 12_000;
+
+export class NasaOpenDataTimeoutError extends Error {
+  readonly timeoutMs: number;
+
+  constructor(timeoutMs: number) {
+    super(`NASA Open Data sorgusu ${Math.max(1, Math.round(timeoutMs / 1000))} saniyede zaman aşımına uğradı.`);
+    this.name = "NasaOpenDataTimeoutError";
+    this.timeoutMs = timeoutMs;
+  }
+}
+
+export type NasaOpenDataFetch = (
+  url: string,
+  opts: { timeout: number; signal: AbortSignal; headers: Record<string, string> },
+) => Promise<{ res: Response }>;
+
+export type NasaOpenDataQueryOptions = {
+  timeoutMs?: number;
+  /** Optional transport for tests or an alternate NASA access layer. */
+  fetchRemote?: NasaOpenDataFetch;
+};
+
+function abortError(signal: AbortSignal): Error {
+  if (signal.reason instanceof Error) return signal.reason;
+  const error = new Error("İstek iptal edildi.");
+  error.name = "AbortError";
+  return error;
 }
 
 /**
  * Explicitly invoked live query. There is no module-level fetch, effect, or
- * automatic retry: the caller must click the live-search button.
+ * automatic retry: the caller must click the live-search button. The timeout
+ * covers the complete operation, including transport fallback and JSON parsing.
  */
-export async function queryNasaOpenData(query: string, signal?: AbortSignal): Promise<{ count: number; datasets: NasaLiveDataset[] }> {
+export async function queryNasaOpenData(
+  query: string,
+  signal?: AbortSignal,
+  options: NasaOpenDataQueryOptions = {},
+): Promise<{ count: number; datasets: NasaLiveDataset[] }> {
   const q = query.trim();
   if (!q) throw new Error("Canlı sorgu için en az bir arama terimi girin.");
+  const timeoutMs = options.timeoutMs ?? NASA_OPEN_DATA_TIMEOUT_MS;
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error("Zaman aşımı süresi pozitif olmalıdır.");
+  if (signal?.aborted) throw abortError(signal);
+
   const url = `${NASA_LIVE_API_URL}?q=${encodeURIComponent(q)}&rows=12`;
-  const timeout = AbortSignal.timeout(12_000);
-  const combined = signal ? AbortSignal.any([timeout, signal]) : timeout;
-  // Load the existing transport only for an explicit live query. Keeping this
-  // dynamic also makes the offline catalog usable in non-browser test runners.
-  const { fetchRemote } = await import("./nasa.ts");
-  const { res } = await fetchRemote(url, {
-    timeout: 12_000,
-    signal: combined,
-    headers: { Accept: "application/json" },
+  const controller = new AbortController();
+  let timedOut = false;
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  let rejectOnAbort: ((reason?: unknown) => void) | undefined;
+  let settled = false;
+  const abortPromise = new Promise<never>((_, reject) => {
+    rejectOnAbort = reject;
   });
-  if (!res.ok) throw new Error(`NASA Open Data HTTP ${res.status} döndürdü.`);
-  return parseNasaPackageSearch(await res.json());
+  const onAbort = () => {
+    if (!signal || settled) return;
+    const reason = abortError(signal);
+    controller.abort(reason);
+    rejectOnAbort?.(reason);
+  };
+  signal?.addEventListener("abort", onAbort, { once: true });
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => {
+      if (settled) return;
+      timedOut = true;
+      const error = new NasaOpenDataTimeoutError(timeoutMs);
+      controller.abort(error);
+      reject(error);
+    }, timeoutMs);
+  });
+
+  const operation = (async () => {
+    if (controller.signal.aborted) throw controller.signal.reason;
+    // Keep the transport dynamic so the offline catalog remains usable in
+    // non-browser test runners unless a transport is explicitly injected.
+    const fetchRemote = options.fetchRemote ?? (await import("./nasa.ts")).fetchRemote;
+    if (controller.signal.aborted) throw controller.signal.reason;
+    const { res } = await fetchRemote(url, {
+      timeout: timeoutMs,
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) throw new Error(`NASA Open Data HTTP ${res.status} döndürdü.`);
+    let body: unknown;
+    try {
+      body = await res.json();
+    } catch (error) {
+      if (error instanceof SyntaxError || (error instanceof Error && error.name === "SyntaxError")) {
+        throw new NasaOpenDataResponseError("NASA Open Data geçerli JSON döndürmedi.");
+      }
+      throw error;
+    }
+    return parseNasaPackageSearch(body);
+  })();
+
+  try {
+    const result = await Promise.race([operation, timeoutPromise, abortPromise]);
+    settled = true;
+    return result;
+  } catch (error) {
+    settled = true;
+    if (error instanceof NasaOpenDataTimeoutError) throw error;
+    if (timedOut) throw new NasaOpenDataTimeoutError(timeoutMs);
+    if (signal?.aborted) throw abortError(signal);
+    throw error;
+  } finally {
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
+    signal?.removeEventListener("abort", onAbort);
+  }
 }
