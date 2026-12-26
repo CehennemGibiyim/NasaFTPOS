@@ -50,7 +50,7 @@ NASA Bilim snapshot’ı, canlı yanıt çözümleyicisi ve yerel medya bütünl
 npm test
 ```
 
-Testler Node.js 22’nin TypeScript type-stripping özelliğini kullanır; ağ erişimi gerektirmez.
+Testler Node.js 22’nin TypeScript type-stripping özelliğini kullanır; ağ erişimi gerektirmez. NASA Bilim UI regresyonları gerçek TSX component’ini Vite SSR ve jsdom ile çalıştırır; tarayıcı veya dış servis gerektirmeden canlı sorgu, fallback, iptal, pagehide, medya ve oturum akışlarını mock verilerle kontrol eder.
 
 ## GitHub Pages dağıtımı
 
@@ -127,6 +127,7 @@ public/data/nasa/media/manifest.json Yerel medya dosyalarının rol, byte ve SHA
 scripts/nasaMedia.test.mjs Medya referans, checksum ve yerel kaynak testleri
 scripts/nasaScienceState.test.mjs NASA Bilim oturum state’i round-trip ve bozuk storage testleri
 scripts/nasaLiveResults.test.mjs Canlı sonuç filtre/sıralama ve deterministic mock testleri
+scripts/nasaScienceUI.test.mjs NASA Bilim TSX UI akışları için Vite SSR + jsdom mock regresyon testleri
 src/components/apps/SpaceAtlas.tsx Harita içinde yeniden kullanılan Güneş Sistemi, gezegen küreleri ve galaksi görünümleri
 src/components/apps/SolarSystem.tsx Güneş Sistemi arayüzü ve bilgi paneli
 public/data/                 Yerleşik arşiv, örnek FITS, katalog ve uzay dokusu kopyaları
