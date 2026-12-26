@@ -10,7 +10,7 @@
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "typecheck": "tsc --noEmit",
     "test": "npm run test:nasa",
-    "test:nasa": "node --experimental-strip-types --test scripts/nasaCatalog.test.mjs scripts/nasaMedia.test.mjs scripts/nasaLiveQuery.test.mjs scripts/nasaScienceState.test.mjs"
+    "test:nasa": "node --experimental-strip-types --test scripts/nasaCatalog.test.mjs scripts/nasaMedia.test.mjs scripts/nasaLiveQuery.test.mjs scripts/nasaScienceState.test.mjs scripts/nasaLiveResults.test.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.2.5",
