@@ -111,16 +111,33 @@ function stringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 }
 
+export class NasaOpenDataResponseError extends Error {
+  constructor(message = "NASA Open Data beklenmeyen bir yanıt döndürdü.") {
+    super(message);
+    this.name = "NasaOpenDataResponseError";
+  }
+}
+
+function normalizedResultCount(value: unknown, fallback: number): number {
+  const candidate = typeof value === "string" && value.trim() ? Number(value) : value;
+  return typeof candidate === "number" && Number.isSafeInteger(candidate) && candidate >= 0
+    ? candidate
+    : fallback;
+}
+
 /**
  * Convert CKAN's intentionally large package records into a small, safe view
  * model. Invalid records are skipped instead of breaking the whole result set.
  */
 export function parseNasaPackageSearch(input: unknown): { count: number; datasets: NasaLiveDataset[] } {
   if (!isRecord(input) || input.success !== true || !isRecord(input.result)) {
-    throw new Error("NASA Open Data beklenmeyen bir yanıt döndürdü.");
+    throw new NasaOpenDataResponseError();
   }
   const result = input.result;
-  const rawResults = Array.isArray(result.results) ? result.results : [];
+  if (!Array.isArray(result.results)) {
+    throw new NasaOpenDataResponseError("NASA Open Data yanıtında dataset listesi bulunamadı.");
+  }
+  const rawResults = result.results;
   const datasets = rawResults.flatMap((raw, index): NasaLiveDataset[] => {
     if (!isRecord(raw)) return [];
     const title = text(raw.title).trim() || text(raw.name).trim();
@@ -164,7 +181,7 @@ export function parseNasaPackageSearch(input: unknown): { count: number; dataset
       },
     ];
   });
-  const count = typeof result.count === "number" && Number.isFinite(result.count) ? result.count : datasets.length;
+  const count = normalizedResultCount(result.count, datasets.length);
   return { count, datasets };
 }
 
@@ -252,7 +269,16 @@ export async function queryNasaOpenData(
       headers: { Accept: "application/json" },
     });
     if (!res.ok) throw new Error(`NASA Open Data HTTP ${res.status} döndürdü.`);
-    return parseNasaPackageSearch(await res.json());
+    let body: unknown;
+    try {
+      body = await res.json();
+    } catch (error) {
+      if (error instanceof SyntaxError || (error instanceof Error && error.name === "SyntaxError")) {
+        throw new NasaOpenDataResponseError("NASA Open Data geçerli JSON döndürmedi.");
+      }
+      throw error;
+    }
+    return parseNasaPackageSearch(body);
   })();
 
   try {

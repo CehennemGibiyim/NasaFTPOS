@@ -5,6 +5,7 @@ import {
   NASA_CATALOG,
   NASA_CENTERS,
   NASA_MISSIONS,
+  NasaOpenDataResponseError,
   filterNasaCenters,
   filterNasaMissions,
   normalizeNasaText,
@@ -101,6 +102,58 @@ test("CKAN package search is reduced to safe dataset view models", () => {
 });
 
 test("invalid live responses fail explicitly instead of fabricating results", () => {
-  assert.throws(() => parseNasaPackageSearch({ success: false }), /beklenmeyen/);
-  assert.throws(() => parseNasaPackageSearch(null), /beklenmeyen/);
+  const invalidResponses = [
+    null,
+    { success: false },
+    { success: "true", result: { results: [] } },
+    { success: true, result: null },
+    { success: true, result: { count: 0 } },
+    { success: true, result: { results: {} } },
+  ];
+  for (const input of invalidResponses) {
+    assert.throws(() => parseNasaPackageSearch(input), NasaOpenDataResponseError);
+  }
+});
+
+test("CKAN records tolerate missing optional fields and skip malformed entries", () => {
+  const parsed = parseNasaPackageSearch({
+    success: true,
+    result: {
+      results: [
+        { name: "minimal-dataset" },
+        {
+          title: "Partial record",
+          organization: { title: "Test Organization" },
+          extras: [null, { key: "theme", value: ["{Astrophysics}", "Earth", 42] }],
+          resources: [
+            null,
+            { name: "Missing URL" },
+            { name: "Archive", url: "https://example.com/archive", format: 42 },
+          ],
+        },
+        null,
+        { title: 42 },
+      ],
+    },
+  });
+  assert.equal(parsed.count, 2);
+  assert.equal(parsed.datasets.length, 2);
+  assert.equal(parsed.datasets[0].title, "minimal-dataset");
+  assert.equal(parsed.datasets[0].description, "Bu dataset için açıklama sağlanmamış.");
+  assert.equal(parsed.datasets[0].maintainer, "NASA");
+  assert.equal(parsed.datasets[1].name, "dataset-2");
+  assert.equal(parsed.datasets[1].maintainer, "Test Organization");
+  assert.deepEqual(parsed.datasets[1].themes, ["Astrophysics", "Earth"]);
+  assert.equal(parsed.datasets[1].resources[0].format, "Bilinmiyor");
+});
+
+test("CKAN count normalization handles numeric strings and invalid values", () => {
+  const countFor = (count) => parseNasaPackageSearch({
+    success: true,
+    result: { count, results: [] },
+  }).count;
+  assert.equal(countFor("12"), 12);
+  assert.equal(countFor(-1), 0);
+  assert.equal(countFor(1.5), 0);
+  assert.equal(countFor(Number.POSITIVE_INFINITY), 0);
 });

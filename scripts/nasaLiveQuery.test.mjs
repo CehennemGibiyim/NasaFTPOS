@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  NasaOpenDataResponseError,
   NasaOpenDataTimeoutError,
   queryNasaOpenData,
 } from "../src/lib/nasaCatalog.ts";
@@ -130,6 +131,29 @@ test("HTTP errors remain failures rather than successful empty results or automa
       },
     }),
     /HTTP 503/,
+  );
+  assert.equal(calls, 1);
+});
+
+test("malformed JSON is an explicit response failure without an automatic retry", async () => {
+  let calls = 0;
+  await assert.rejects(
+    queryNasaOpenData("hubble", undefined, {
+      fetchRemote: async () => {
+        calls += 1;
+        return {
+          res: new Response("{not valid JSON", {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+        };
+      },
+    }),
+    (error) => {
+      assert.ok(error instanceof NasaOpenDataResponseError);
+      assert.match(error.message, /JSON/);
+      return true;
+    },
   );
   assert.equal(calls, 1);
 });
