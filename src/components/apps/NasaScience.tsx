@@ -17,7 +17,7 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { NasaMediaGallery } from "./NasaMedia";
 import { allNasaMedia, filterNasaMedia } from "@/lib/nasaMedia";
 import {
@@ -390,14 +390,24 @@ export function NasaScience() {
   const [fallback, setFallback] = useState<OfflineFallback>(null);
   const requestRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
+  const invalidateLive = useCallback(() => {
+    requestRef.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+  }, []);
 
-  useEffect(
-    () => () => {
-      requestRef.current += 1;
-      abortRef.current?.abort();
-    },
-    [],
-  );
+  useEffect(() => {
+    // pagehide covers navigation and bfcache; merely hiding the tab must not cancel.
+    const handlePageHide = () => {
+      invalidateLive();
+      setLive(cancelLiveState);
+    };
+    window.addEventListener("pagehide", handlePageHide);
+    return () => {
+      window.removeEventListener("pagehide", handlePageHide);
+      invalidateLive();
+    };
+  }, [invalidateLive]);
 
   const missions = useMemo(() => filterNasaMissions({ query, domain, status }), [query, domain, status]);
   const centers = useMemo(() => filterNasaCenters({ query, domain }), [query, domain]);
@@ -437,11 +447,6 @@ export function NasaScience() {
     setQuery("");
     setDomain("all");
     setStatus("all");
-  };
-  const invalidateLive = () => {
-    requestRef.current += 1;
-    abortRef.current?.abort();
-    abortRef.current = null;
   };
   const runLiveQuery = async (rawQuery: string) => {
     const q = rawQuery.trim();
