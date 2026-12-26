@@ -70,7 +70,7 @@ Pages henüz etkin değilse Actions'ta `configure-pages` adımında hata alınab
 
 Uygulamada **Dosyalar**, **Programlar**, **Terminal**, **Galeri** ve **Hakkında** bölümleri bulunur. Arşivdeki örnekleri veya sanal diskteki dosyaları kullanabilirsiniz. **Harita** başlatıcısı tek pencerede beş sekme sunar: **2B Atlas**, **3B Samanyolu**, **Güneş Sistemi**, **Gezegen Küreleri** ve **Galaksi Yüzeyi**. Ayrı bir **Gezegenler** başlatıcısı yoktur; mevcut HYG/OpenNGC atlası ve FITS araçları korunur.
 
-**NASA Bilim** başlatıcısı Harita’dan bağımsız yeni bir pencere açar. **Görev kataloğu** ve **Veri merkezleri** sekmeleri varsayılan olarak gömülü offline snapshot’ı kullanır; arama büyük/küçük harf ve Türkçe karakterlerden bağımsızdır. **Yerel medya** sekmesinde beş yerel kayıt, Türkçe ve aksanlardan bağımsız arama ile görev filtresi üzerinden açılır; görev detayındaki **Yerel medya** bağlantıları ilgili kaydı doğrudan çalışma alanına taşır. Görüntüler mevcut görüntü laboratuvarına, video ise yerel MP4/WebM oynatıcıya bağlanır. PIA26528 video kaynağının resmî NASA sayfası, indirilen Commons aynası, lisans denetim durumu ve byte-level doğrulanamama notu ayrı gösterilir; dış bağlantı oynatıcıya bağımlı değildir. **Canlı açık veri** sekmesinde ancak **Canlı dataset ara** düğmesine basıldığında `data.nasa.gov` CKAN `package_search` isteği yapılır. Bu sonuçlar görev durumu değildir; dataset metadata’sıdır. Doğrudan istek başarısız olursa mevcut NASA erişim katmanının CORS yedekleri yalnızca bu kullanıcı isteği sırasında denenebilir; sorgu metni ilgili hizmetlere iletilebilir. Ağ, CORS veya API hatasında canlı sonuç uydurulmaz ve aranan terime uyan offline görev/merkez kayıtları gösterilir.
+**NASA Bilim** başlatıcısı Harita’dan bağımsız yeni bir pencere açar. **Görev kataloğu** ve **Veri merkezleri** sekmeleri varsayılan olarak gömülü offline snapshot’ı kullanır; arama büyük/küçük harf ve Türkçe karakterlerden bağımsızdır. **Yerel medya** sekmesinde beş yerel kayıt, Türkçe ve aksanlardan bağımsız arama ile görev filtresi üzerinden açılır; görev detayındaki **Yerel medya** bağlantıları ilgili kaydı doğrudan çalışma alanına taşır. Görüntüler mevcut görüntü laboratuvarına, video ise yerel MP4/WebM oynatıcıya bağlanır. PIA26528 video kaynağının resmî NASA sayfası, indirilen Commons aynası, lisans denetim durumu ve byte-level doğrulanamama notu ayrı gösterilir; dış bağlantı oynatıcıya bağımlı değildir. **Canlı açık veri** sekmesinde ancak **Canlı dataset ara** düğmesine basıldığında `data.nasa.gov` CKAN `package_search` isteği yapılır. Bu sonuçlar görev durumu değildir; dataset metadata’sıdır. Doğrudan istek başarısız olursa mevcut NASA erişim katmanının CORS yedekleri yalnızca bu kullanıcı isteği sırasında denenebilir; sorgu metni ilgili hizmetlere iletilebilir. Ağ, CORS veya API hatasında canlı sonuç uydurulmaz ve aranan terime uyan offline görev/merkez kayıtları gösterilir. Seçili sekme, offline/medya filtreleri ve canlı sorgu metni yalnızca tarayıcıdaki `nasaftpos-nasa-science-session-v1` localStorage anahtarında hatırlanır; canlı sonuçlar, loading phase’i veya fallback state’i kaydedilmez. Bozuk storage verisi veya depolama hatası durumunda güvenli varsayılanlar kullanılır ve ek ağ isteği yapılmaz.
 
 Terminal örnekleri:
 
@@ -117,12 +117,14 @@ src/components/apps/SkyMap.tsx Harita penceresi; beş görünüme tek sekme çub
 src/components/apps/NasaScience.tsx Ayrı NASA Bilim penceresi; offline görev/merkez kataloğu, yerel medya ve kullanıcı başlatımlı canlı dataset araması
 src/components/apps/NasaMedia.tsx Yerel görüntü/video galeri ve çalışma alanı
 src/lib/nasaCatalog.ts NASA snapshot filtreleri, Türkçe arama ve CKAN yanıt çözümleyicisi
+src/lib/nasaScienceState.ts NASA Bilim sekme/filtre/canlı metin oturum state’i ve güvenli storage yardımcıları
 src/lib/nasaMedia.ts Yerel medya yolu güvenliği, raster decode ve indirme yardımcıları
 src/lib/nasaTypes.ts NASA Bilim veri modelleri ve Türkçe etiketler
 src/data/nasa/catalog.json Sürümlü offline görev, merkez, kaynak, medya ve provenance snapshot’ı
 public/data/nasa/catalog.json Aynı offline snapshot’ın statik kopyası
 public/data/nasa/media/manifest.json Yerel medya dosyalarının rol, byte ve SHA-256 envanteri
 scripts/nasaMedia.test.mjs Medya referans, checksum ve yerel kaynak testleri
+scripts/nasaScienceState.test.mjs NASA Bilim oturum state’i round-trip ve bozuk storage testleri
 src/components/apps/SpaceAtlas.tsx Harita içinde yeniden kullanılan Güneş Sistemi, gezegen küreleri ve galaksi görünümleri
 src/components/apps/SolarSystem.tsx Güneş Sistemi arayüzü ve bilgi paneli
 public/data/                 Yerleşik arşiv, örnek FITS, katalog ve uzay dokusu kopyaları

@@ -20,6 +20,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { NasaMediaGallery } from "./NasaMedia";
 import { allNasaMedia, filterNasaMedia } from "@/lib/nasaMedia";
+import { loadNasaScienceSessionState, saveNasaScienceSessionState } from "@/lib/nasaScienceState";
 import {
   filterNasaCenters,
   filterNasaMissions,
@@ -376,20 +377,34 @@ function LiveDatasetCard({ dataset }: { dataset: NasaLiveDataset }) {
 }
 
 export function NasaScience() {
-  const [view, setView] = useState<View>("missions");
-  const [query, setQuery] = useState("");
-  const [domain, setDomain] = useState<DomainFilter>("all");
-  const [status, setStatus] = useState<StatusFilter>("all");
-  const [mediaQuery, setMediaQuery] = useState("");
-  const [mediaMissionId, setMediaMissionId] = useState("all");
+  const [initialSession] = useState(loadNasaScienceSessionState);
+  const [view, setView] = useState<View>(initialSession.view);
+  const [query, setQuery] = useState(initialSession.query);
+  const [domain, setDomain] = useState<DomainFilter>(initialSession.domain);
+  const [status, setStatus] = useState<StatusFilter>(initialSession.status);
+  const [mediaQuery, setMediaQuery] = useState(initialSession.mediaQuery);
+  const [mediaMissionId, setMediaMissionId] = useState(initialSession.mediaMissionId);
   const [mediaOpenId, setMediaOpenId] = useState<string | null>(null);
   const [selectedMissionId, setSelectedMissionId] = useState<string | null>(NASA_MISSIONS[0]?.id ?? null);
   const [selectedCenterId, setSelectedCenterId] = useState<string | null>(NASA_CENTERS[0]?.id ?? null);
-  const [liveQuery, setLiveQuery] = useState("hubble");
+  const [liveQuery, setLiveQuery] = useState(initialSession.liveQuery);
   const [live, setLive] = useState<LiveState>(IDLE_LIVE);
   const [fallback, setFallback] = useState<OfflineFallback>(null);
   const requestRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    saveNasaScienceSessionState({
+      view,
+      query,
+      domain,
+      status,
+      mediaQuery,
+      mediaMissionId,
+      liveQuery,
+    });
+  }, [view, query, domain, status, mediaQuery, mediaMissionId, liveQuery]);
+
   const invalidateLive = useCallback(() => {
     requestRef.current += 1;
     abortRef.current?.abort();
