@@ -17,9 +17,11 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { NasaMediaGallery } from "./NasaMedia";
 import { allNasaMedia, filterNasaMedia } from "@/lib/nasaMedia";
+import { filterAndSortNasaLiveDatasets, getNasaLiveThemes, type NasaLiveSort } from "@/lib/nasaLiveResults";
+import { loadNasaScienceSessionState, saveNasaScienceSessionState } from "@/lib/nasaScienceState";
 import {
   filterNasaCenters,
   filterNasaMissions,
@@ -376,28 +378,55 @@ function LiveDatasetCard({ dataset }: { dataset: NasaLiveDataset }) {
 }
 
 export function NasaScience() {
-  const [view, setView] = useState<View>("missions");
-  const [query, setQuery] = useState("");
-  const [domain, setDomain] = useState<DomainFilter>("all");
-  const [status, setStatus] = useState<StatusFilter>("all");
-  const [mediaQuery, setMediaQuery] = useState("");
-  const [mediaMissionId, setMediaMissionId] = useState("all");
+  const [initialSession] = useState(loadNasaScienceSessionState);
+  const [view, setView] = useState<View>(initialSession.view);
+  const [query, setQuery] = useState(initialSession.query);
+  const [domain, setDomain] = useState<DomainFilter>(initialSession.domain);
+  const [status, setStatus] = useState<StatusFilter>(initialSession.status);
+  const [mediaQuery, setMediaQuery] = useState(initialSession.mediaQuery);
+  const [mediaMissionId, setMediaMissionId] = useState(initialSession.mediaMissionId);
   const [mediaOpenId, setMediaOpenId] = useState<string | null>(null);
   const [selectedMissionId, setSelectedMissionId] = useState<string | null>(NASA_MISSIONS[0]?.id ?? null);
   const [selectedCenterId, setSelectedCenterId] = useState<string | null>(NASA_CENTERS[0]?.id ?? null);
-  const [liveQuery, setLiveQuery] = useState("hubble");
+  const [liveQuery, setLiveQuery] = useState(initialSession.liveQuery);
   const [live, setLive] = useState<LiveState>(IDLE_LIVE);
   const [fallback, setFallback] = useState<OfflineFallback>(null);
+  const [liveResultQuery, setLiveResultQuery] = useState("");
+  const [liveTheme, setLiveTheme] = useState("all");
+  const [liveSort, setLiveSort] = useState<NasaLiveSort>("default");
   const requestRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
 
-  useEffect(
-    () => () => {
-      requestRef.current += 1;
-      abortRef.current?.abort();
-    },
-    [],
-  );
+  useEffect(() => {
+    saveNasaScienceSessionState({
+      view,
+      query,
+      domain,
+      status,
+      mediaQuery,
+      mediaMissionId,
+      liveQuery,
+    });
+  }, [view, query, domain, status, mediaQuery, mediaMissionId, liveQuery]);
+
+  const invalidateLive = useCallback(() => {
+    requestRef.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+  }, []);
+
+  useEffect(() => {
+    // pagehide covers navigation and bfcache; merely hiding the tab must not cancel.
+    const handlePageHide = () => {
+      invalidateLive();
+      setLive(cancelLiveState);
+    };
+    window.addEventListener("pagehide", handlePageHide);
+    return () => {
+      window.removeEventListener("pagehide", handlePageHide);
+      invalidateLive();
+    };
+  }, [invalidateLive]);
 
   const missions = useMemo(() => filterNasaMissions({ query, domain, status }), [query, domain, status]);
   const centers = useMemo(() => filterNasaCenters({ query, domain }), [query, domain]);
@@ -406,6 +435,15 @@ export function NasaScience() {
   const filteredMedia = useMemo(
     () => filterNasaMedia(mediaItems, { query: mediaQuery, missionId: mediaMissionId }),
     [mediaItems, mediaQuery, mediaMissionId],
+  );
+  const liveThemes = useMemo(() => getNasaLiveThemes(live.datasets), [live.datasets]);
+  const visibleLiveDatasets = useMemo(
+    () => filterAndSortNasaLiveDatasets(live.datasets, {
+      query: liveResultQuery,
+      theme: liveTheme,
+      sort: liveSort,
+    }),
+    [live.datasets, liveResultQuery, liveTheme, liveSort],
   );
   const selectedMission = missions.find((mission) => mission.id === selectedMissionId) ?? missions[0];
   const selectedCenter = centers.find((center) => center.id === selectedCenterId) ?? centers[0];
@@ -438,14 +476,15 @@ export function NasaScience() {
     setDomain("all");
     setStatus("all");
   };
-  const invalidateLive = () => {
-    requestRef.current += 1;
-    abortRef.current?.abort();
-    abortRef.current = null;
+  const resetLiveResultControls = () => {
+    setLiveResultQuery("");
+    setLiveTheme("all");
+    setLiveSort("default");
   };
   const runLiveQuery = async (rawQuery: string) => {
     const q = rawQuery.trim();
     invalidateLive();
+    resetLiveResultControls();
     const request = requestRef.current;
     if (!q) {
       setLive({ ...IDLE_LIVE, phase: "error", message: "Canlı sorgu için en az bir arama terimi girin." });
@@ -858,12 +897,55 @@ export function NasaScience() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-cond text-base font-semibold text-white">Canlı sonuçlar · “{live.query}”</h3>
-                  <p className="mt-0.5 text-[11px] text-white/40">Toplam {live.count.toLocaleString("tr-TR")} dataset · ilk {live.datasets.length} kayıt gösteriliyor</p>
+                  <p className="mt-0.5 text-[11px] text-white/40">Toplam {live.count.toLocaleString("tr-TR")} dataset · {visibleLiveDatasets.length} / {live.datasets.length} kayıt gösteriliyor</p>
                 </div>
                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/20 bg-emerald-300/5 px-2 py-1 text-[10px] text-emerald-200"><Wifi className="size-3" /> Canlı metadata</span>
               </div>
-              {live.datasets.length ? (
-                <div className="mt-3 grid gap-2 @2xl:grid-cols-2">{live.datasets.map((dataset) => <LiveDatasetCard key={dataset.id} dataset={dataset} />)}</div>
+              {live.datasets.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <label className="relative min-w-52 flex-1">
+                    <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-white/35" />
+                    <input
+                      type="search"
+                      className="field nasa-field w-full border-white/15 bg-white/5 pl-8 text-white placeholder:text-white/35"
+                      aria-label="Canlı sonuçlarda ara"
+                      placeholder="Başlık, açıklama, sağlayıcı veya tema"
+                      value={liveResultQuery}
+                      onChange={(event) => setLiveResultQuery(event.target.value)}
+                    />
+                  </label>
+                  <select
+                    className="field nasa-field border-white/15 bg-[#122338] text-white"
+                    aria-label="Canlı sonuç tema filtresi"
+                    value={liveTheme}
+                    onChange={(event) => setLiveTheme(event.target.value)}
+                  >
+                    <option value="all">Tüm temalar</option>
+                    {liveThemes.map((theme) => <option key={theme} value={theme}>{theme}</option>)}
+                  </select>
+                  <select
+                    className="field nasa-field border-white/15 bg-[#122338] text-white"
+                    aria-label="Canlı sonuç sıralaması"
+                    value={liveSort}
+                    onChange={(event) => setLiveSort(event.target.value as NasaLiveSort)}
+                  >
+                    <option value="default">API sırası</option>
+                    <option value="title">Başlık (A–Z)</option>
+                    <option value="maintainer">Sağlayıcı (A–Z)</option>
+                    <option value="modified-desc">Değişiklik: yeni → eski</option>
+                    <option value="modified-asc">Değişiklik: eski → yeni</option>
+                  </select>
+                </div>
+              )}
+              {live.datasets.length > 0 ? (
+                visibleLiveDatasets.length ? (
+                  <div className="mt-3 grid gap-2 @2xl:grid-cols-2">{visibleLiveDatasets.map((dataset) => <LiveDatasetCard key={dataset.id} dataset={dataset} />)}</div>
+                ) : (
+                  <div className="mt-3 rounded border border-white/10 p-4 text-sm text-white/50">
+                    <p>Filtrelere uyan canlı dataset bulunamadı.</p>
+                    <button type="button" className="btn mt-3 border-white/15 bg-white/5 text-white/75" onClick={resetLiveResultControls}>Filtreleri temizle</button>
+                  </div>
+                )
               ) : (
                 <div className="mt-3 rounded border border-white/10 p-4 text-sm text-white/50">Bu sorguda dataset bulunamadı. Offline görev ve merkez sekmelerini deneyin.</div>
               )}
