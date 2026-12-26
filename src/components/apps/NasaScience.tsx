@@ -17,7 +17,7 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { NasaMediaGallery } from "./NasaMedia";
 import { allNasaMedia, filterNasaMedia } from "@/lib/nasaMedia";
 import { filterAndSortNasaLiveDatasets, getNasaLiveThemes, type NasaLiveSort } from "@/lib/nasaLiveResults";
@@ -49,6 +49,9 @@ import {
 } from "@/lib/nasaTypes";
 
 type View = "missions" | "centers" | "media" | "live";
+const VIEW_IDS: View[] = ["missions", "centers", "media", "live"];
+const nasaTabId = (prefix: string, id: View) => `${prefix}-tab-${id}`;
+const nasaPanelId = (prefix: string, id: View) => `${prefix}-panel-${id}`;
 type DomainFilter = NasaDomain | "all";
 type StatusFilter = NasaStatus | "all";
 type LivePhase = "idle" | "loading" | "success" | "error" | "cancelled";
@@ -378,6 +381,7 @@ function LiveDatasetCard({ dataset }: { dataset: NasaLiveDataset }) {
 }
 
 export function NasaScience() {
+  const viewId = useId();
   const [initialSession] = useState(loadNasaScienceSessionState);
   const [view, setView] = useState<View>(initialSession.view);
   const [query, setQuery] = useState(initialSession.query);
@@ -545,6 +549,19 @@ export function NasaScience() {
       setLive(cancelLiveState);
     }
   };
+  const onTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowLeft") nextIndex = (index + VIEW_IDS.length - 1) % VIEW_IDS.length;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % VIEW_IDS.length;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = VIEW_IDS.length - 1;
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const tabList = event.currentTarget.parentElement;
+    const nextView = VIEW_IDS[nextIndex];
+    changeView(nextView);
+    tabList?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex]?.focus();
+  };
   const openMedia = (id: string) => {
     setMediaQuery("");
     setMediaMissionId("all");
@@ -569,19 +586,23 @@ export function NasaScience() {
         </span>
       </header>
 
-      <nav role="tablist" aria-label="NASA Bilim görünümü" className="flex shrink-0 gap-1 border-b border-white/10 bg-[#0a1624] p-2">
+      <nav role="tablist" aria-label="NASA Bilim görünümü" aria-orientation="horizontal" className="flex shrink-0 gap-1 border-b border-white/10 bg-[#0a1624] p-2">
         {([
           ["missions", "Görev kataloğu", Orbit],
           ["centers", "Veri merkezleri", Building2],
           ["media", "Yerel medya", ImageIcon],
           ["live", "Canlı açık veri", Wifi],
-        ] as const).map(([id, label, Icon]) => (
+        ] as const).map(([id, label, Icon], index) => (
           <button
             key={id}
+            id={nasaTabId(viewId, id)}
             type="button"
             role="tab"
             aria-selected={view === id}
+            aria-controls={view === id ? nasaPanelId(viewId, id) : undefined}
+            tabIndex={view === id ? 0 : -1}
             onClick={() => changeView(id)}
+            onKeyDown={(event) => onTabKeyDown(event, index)}
             className={`inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1.5 text-xs font-medium ${
               view === id ? "bg-sky-300/15 text-sky-200" : "text-white/50 hover:bg-white/5 hover:text-white/80"
             }`}
@@ -593,7 +614,7 @@ export function NasaScience() {
       </nav>
 
       {view === "missions" && (
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div id={nasaPanelId(viewId, "missions")} role="tabpanel" aria-labelledby={nasaTabId(viewId, "missions")} className="flex min-h-0 flex-1 flex-col">
           <div className="shrink-0 border-b border-white/10 bg-[#0b1827] p-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <label className="relative min-w-44 flex-1">
@@ -661,7 +682,7 @@ export function NasaScience() {
       )}
 
       {view === "centers" && (
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div id={nasaPanelId(viewId, "centers")} role="tabpanel" aria-labelledby={nasaTabId(viewId, "centers")} className="flex min-h-0 flex-1 flex-col">
           <div className="shrink-0 border-b border-white/10 bg-[#0b1827] p-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <label className="relative min-w-44 flex-1">
@@ -727,7 +748,7 @@ export function NasaScience() {
       )}
 
       {view === "media" && (
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div id={nasaPanelId(viewId, "media")} role="tabpanel" aria-labelledby={nasaTabId(viewId, "media")} className="flex min-h-0 flex-1 flex-col">
           <div className="shrink-0 border-b border-white/10 bg-[#0b1827] p-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <label className="relative min-w-44 flex-1">
@@ -777,7 +798,7 @@ export function NasaScience() {
       )}
 
       {view === "live" && (
-        <div className="min-h-0 flex-1 overflow-y-auto p-3">
+        <div id={nasaPanelId(viewId, "live")} role="tabpanel" aria-labelledby={nasaTabId(viewId, "live")} className="min-h-0 flex-1 overflow-y-auto p-3">
           <section className="rounded-[4px] border border-sky-300/20 bg-sky-300/[0.055] p-3">
             <div className="flex items-start gap-2">
               <FlaskConical className="mt-0.5 size-5 shrink-0 text-sky-300" />

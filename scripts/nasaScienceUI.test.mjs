@@ -107,6 +107,14 @@ async function setControl(element, value) {
   });
 }
 
+async function keyDown(element, key, init = {}) {
+  assert.ok(element, `Missing keyboard target for ${key}`);
+  await act(async () => {
+    element.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key, bubbles: true, ...init }));
+    await flush();
+  });
+}
+
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -355,4 +363,130 @@ test("offline, media and session controls stay synchronized without fetching", a
   assert.equal(control("Yerel medyada ara").value, "hubble");
   assert.equal(control("Medya görevi filtresi").value, "hubble");
   assert.equal(fetchCalls.length, 0);
+});
+
+test("NASA Bilim tabs support roving keyboard focus and labelled panels", async () => {
+  const tabs = () => [...document.querySelectorAll('[role="tab"]')];
+  assert.equal(tabs().filter((element) => element.tabIndex === 0).length, 1);
+  const missionsTab = tab("Görev kataloğu");
+  const panel = document.getElementById(missionsTab.getAttribute("aria-controls"));
+  assert.ok(panel);
+  assert.equal(panel.getAttribute("role"), "tabpanel");
+  assert.equal(panel.getAttribute("aria-labelledby"), missionsTab.id);
+  for (const element of tabs()) {
+    const controlledId = element.getAttribute("aria-controls");
+    if (controlledId) assert.ok(document.getElementById(controlledId), "aria-controls must reference a mounted panel");
+  }
+
+  missionsTab.focus();
+  await keyDown(missionsTab, "ArrowRight");
+  assert.equal(tab("Veri merkezleri").getAttribute("aria-selected"), "true");
+  assert.equal(document.activeElement, tab("Veri merkezleri"));
+  assert.equal(tab("Görev kataloğu").tabIndex, -1);
+  assert.equal(tab("Veri merkezleri").tabIndex, 0);
+
+  await keyDown(tab("Veri merkezleri"), "End");
+  assert.equal(tab("Canlı açık veri").getAttribute("aria-selected"), "true");
+  assert.equal(document.activeElement, tab("Canlı açık veri"));
+  await keyDown(tab("Canlı açık veri"), "ArrowRight");
+  assert.equal(tab("Görev kataloğu").getAttribute("aria-selected"), "true");
+  await keyDown(tab("Görev kataloğu"), "ArrowLeft");
+  assert.equal(tab("Canlı açık veri").getAttribute("aria-selected"), "true");
+  await keyDown(tab("Canlı açık veri"), "Home");
+  assert.equal(tab("Görev kataloğu").getAttribute("aria-selected"), "true");
+
+  const activeTab = tab("Görev kataloğu");
+  const activePanel = document.getElementById(activeTab.getAttribute("aria-controls"));
+  assert.equal(activePanel.getAttribute("aria-labelledby"), activeTab.id);
+});
+
+test("NASA Bilim form controls keep accessible names in every view", async () => {
+  for (const label of ["Görev kataloğu", "Veri merkezleri", "Yerel medya", "Canlı açık veri"]) {
+    await click(tab(label), `${label} tab`);
+    const unnamed = [...document.querySelectorAll("input, select")].filter((element) =>
+      !element.getAttribute("aria-label") && !(element.labels?.length),
+    );
+    assert.deepEqual(unnamed, [], `${label} contains an unnamed form control`);
+  }
+});
+
+test("media grid and dialog support keyboard focus and mobile video semantics", async () => {
+  await click(tab("Yerel medya"), "media tab");
+  const cards = () => [...document.querySelectorAll('button[aria-label$="yerel medyasını aç"]')];
+  assert.equal(cards().length, 5);
+  cards()[0].focus();
+  await keyDown(cards()[0], "ArrowRight");
+  assert.equal(document.activeElement, cards()[1]);
+
+  const videoCard = cards().find((element) => element.getAttribute("aria-label").includes("toz şeytanları"));
+  assert.ok(videoCard);
+  assert.equal(videoCard.getAttribute("aria-haspopup"), "dialog");
+  await click(videoCard, "video media card");
+  const dialog = document.querySelector('[role="dialog"]');
+  assert.ok(dialog);
+  assert.equal(dialog.getAttribute("aria-modal"), "true");
+  const titleId = dialog.getAttribute("aria-labelledby");
+  assert.ok(titleId && document.getElementById(titleId));
+  await waitFor(() => assert.equal(document.activeElement?.getAttribute("aria-label"), "Medya penceresini kapat"), "dialog initial focus");
+
+  const video = dialog.querySelector("video");
+  assert.ok(video);
+  assert.equal(video.controls, true);
+  assert.equal(video.hasAttribute("playsinline"), true);
+  assert.equal(video.getAttribute("aria-label"), videoCard.getAttribute("aria-label").replace(" yerel medyasını aç", ""));
+
+  const originalGetClientRects = dom.window.HTMLElement.prototype.getClientRects;
+  dom.window.HTMLElement.prototype.getClientRects = function () { return [{}]; };
+  try {
+    const focusableSelector = [
+      "a[href]",
+      "button:not([disabled])",
+      "input:not([disabled])",
+      "select:not([disabled])",
+      "textarea:not([disabled])",
+      "video[controls]",
+      '[tabindex]:not([tabindex="-1"])',
+    ].join(",");
+    const focusable = () => [...dialog.querySelectorAll(focusableSelector)]
+      .filter((element) => element.getClientRects().length > 0);
+    const first = focusable()[0];
+    const last = focusable().at(-1);
+    assert.ok(first && last);
+    last.focus();
+    await keyDown(last, "Tab");
+    assert.equal(document.activeElement, first);
+    first.focus();
+    await keyDown(first, "Tab", { shiftKey: true });
+    assert.equal(document.activeElement, last);
+  } finally {
+    dom.window.HTMLElement.prototype.getClientRects = originalGetClientRects;
+  }
+
+  await keyDown(document, "Escape");
+  await waitFor(() => assert.equal(document.querySelector('[role="dialog"]'), null), "dialog close");
+  assert.equal(document.activeElement, videoCard);
+});
+
+test("NASA Bilim instances keep tab and panel ids unique", async () => {
+  const secondContainer = document.createElement("div");
+  document.body.append(secondContainer);
+  const secondRoot = createRoot(secondContainer);
+  try {
+    await act(async () => {
+      secondRoot.render(React.createElement(NasaScience));
+      await flush();
+    });
+    const ids = (scope) => [...scope.querySelectorAll('[role="tab"], [role="tabpanel"]')].map((element) => element.id);
+    const firstIds = ids(container);
+    const secondIds = ids(secondContainer);
+    assert.equal(firstIds.length, 5);
+    assert.equal(secondIds.length, 5);
+    assert.deepEqual(firstIds.filter((id) => secondIds.includes(id)), []);
+  } finally {
+    await act(async () => {
+      secondRoot.unmount();
+      await flush();
+    });
+    secondContainer.remove();
+  }
 });
