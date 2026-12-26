@@ -343,8 +343,11 @@ function CenterDetail({ center, onOpenMission }: { center: NasaCenter; onOpenMis
 }
 
 function LiveDatasetCard({ dataset }: { dataset: NasaLiveDataset }) {
+  const [expanded, setExpanded] = useState(false);
+  const detailsId = useId();
   const modified = dataset.modified ? new Date(dataset.modified) : null;
   const dateLabel = modified && !Number.isNaN(modified.getTime()) ? modified.toLocaleDateString("tr-TR") : dataset.modified;
+  const visibleResources = expanded ? dataset.resources : dataset.resources.slice(0, 3);
   return (
     <article className="rounded-[4px] border border-white/10 bg-white/[0.035] p-3">
       <div className="flex items-start justify-between gap-3">
@@ -354,28 +357,59 @@ function LiveDatasetCard({ dataset }: { dataset: NasaLiveDataset }) {
         </div>
         <Database className="size-4 shrink-0 text-sky-300/60" />
       </div>
-      <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-white/60">{dataset.description}</p>
-      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-white/45">
-        <span>{dataset.maintainer}</span>
-        {dateLabel && <span>Güncelleme: {dateLabel}</span>}
-      </div>
-      {!!dataset.themes.length && (
-        <div className="mt-2 flex flex-wrap gap-1">
-          {dataset.themes.map((theme) => <span key={theme} className="rounded-full bg-sky-300/10 px-2 py-0.5 text-[10px] text-sky-200">{theme}</span>)}
+      <div id={detailsId}>
+        <p className={`mt-2 text-xs leading-relaxed text-white/60 ${expanded ? "" : "line-clamp-3"}`}>{dataset.description}</p>
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-white/45">
+          <span>{dataset.maintainer}</span>
+          {dateLabel && <span>Güncelleme: {dateLabel}</span>}
         </div>
-      )}
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <a href={dataset.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-sky-300 underline underline-offset-2 hover:text-sky-200">
-          Dataset sayfası <ExternalLink className="size-3" />
-        </a>
-        {dataset.resources.slice(0, 3).map((resource) =>
-          /^https?:\/\//i.test(resource.url) ? (
-            <a key={`${resource.url}-${resource.name}`} href={resource.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] text-white/55 underline underline-offset-2 hover:text-white">
-              {resource.name} · {resource.format} <ExternalLink className="size-3" />
-            </a>
-          ) : null,
+        {!!dataset.themes.length && (
+          <div className="mt-2 flex flex-wrap gap-1">
+            {dataset.themes.map((theme) => <span key={theme} className="rounded-full bg-sky-300/10 px-2 py-0.5 text-[10px] text-sky-200">{theme}</span>)}
+          </div>
+        )}
+        {expanded && (
+          <dl className="mt-3 grid grid-cols-[7rem_1fr] gap-x-2 gap-y-1 border-t border-white/10 pt-3 text-[11px]">
+            <dt className="text-white/35">Dataset ID</dt><dd className="break-all font-mono text-white/55">{dataset.id}</dd>
+            <dt className="text-white/35">Kayıt adı</dt><dd className="break-all font-mono text-white/55">{dataset.name}</dd>
+            <dt className="text-white/35">Sağlayıcı</dt><dd className="text-white/65">{dataset.maintainer}</dd>
+            <dt className="text-white/35">Son değişiklik</dt><dd className="text-white/65">{dataset.modified || "Bilinmiyor"}</dd>
+            <dt className="text-white/35">Temalar</dt><dd className="text-white/65">{dataset.themes.join(", ") || "Belirtilmemiş"}</dd>
+            <dt className="text-white/35">Kaynak sayısı</dt><dd className="text-white/65">{dataset.resources.length}</dd>
+            <dt className="text-white/35">Dataset URL</dt><dd className="break-all"><a href={dataset.url} target="_blank" rel="noreferrer" className="text-sky-300 underline underline-offset-2">{dataset.url}</a></dd>
+          </dl>
+        )}
+        {expanded && dataset.resources.length > 0 && (
+          <h5 className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-white/40">Tüm kaynaklar · {dataset.resources.length}</h5>
+        )}
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <a href={dataset.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-sky-300 underline underline-offset-2 hover:text-sky-200">
+            Dataset sayfası <ExternalLink className="size-3" />
+          </a>
+          {visibleResources.map((resource, index) => {
+            const key = `${resource.url}-${resource.name}-${index}`;
+            return /^https?:\/\//i.test(resource.url) ? (
+              <a key={key} href={resource.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] text-white/55 underline underline-offset-2 hover:text-white">
+                {resource.name} · {resource.format} <ExternalLink className="size-3" />
+              </a>
+            ) : (
+              <span key={key} className="break-all text-[11px] text-white/45">{resource.name} · {resource.format} · {resource.url}</span>
+            );
+          })}
+        </div>
+        {expanded && dataset.resources.length === 0 && (
+          <p className="mt-3 text-[11px] text-white/40">Bu dataset için kaynak listelenmemiş.</p>
         )}
       </div>
+      <button
+        type="button"
+        className="btn mt-3 border-white/15 bg-white/5 text-white/70 hover:bg-white/10"
+        aria-expanded={expanded}
+        aria-controls={detailsId}
+        onClick={() => setExpanded((value) => !value)}
+      >
+        {expanded ? "Detayları gizle" : "Detayları göster"}
+      </button>
     </article>
   );
 }

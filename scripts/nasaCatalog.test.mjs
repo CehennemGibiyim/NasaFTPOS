@@ -147,6 +147,20 @@ test("CKAN records tolerate missing optional fields and skip malformed entries",
   assert.equal(parsed.datasets[1].resources[0].format, "Bilinmiyor");
 });
 
+test("CKAN parser retains every valid resource for expandable dataset details", () => {
+  const resources = Array.from({ length: 7 }, (_, index) => ({
+    name: `Resource ${index + 1}`,
+    url: `https://example.com/resource-${index + 1}`,
+    format: "TXT",
+  }));
+  const parsed = parseNasaPackageSearch({
+    success: true,
+    result: { results: [{ name: "many-resources", resources }] },
+  });
+  assert.equal(parsed.datasets[0].resources.length, 7);
+  assert.deepEqual(parsed.datasets[0].resources.map(({ name }) => name), resources.map(({ name }) => name));
+});
+
 test("CKAN count normalization handles numeric strings and invalid values", () => {
   const countFor = (count) => parseNasaPackageSearch({
     success: true,

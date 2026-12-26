@@ -467,6 +467,52 @@ test("media grid and dialog support keyboard focus and mobile video semantics", 
   assert.equal(document.activeElement, videoCard);
 });
 
+test("live dataset details expand to full metadata and every resource without fetching", async () => {
+  const detailed = {
+    ...dataset("detailed", "Detailed Dataset", "Maintainer", "2026-04-05T00:00:00Z", ["Earth"]),
+    notes: "Tam açıklama metni; kart genişletildiğinde kesilmeden gösterilmelidir.",
+    resources: [
+      { name: "Archive", url: "https://archive.example.test/data.csv", format: "CSV" },
+      { name: "Mirror", url: "https://mirror.example.test/data.zip", format: "ZIP" },
+      { name: "API", url: "https://api.example.test/data.json", format: "JSON" },
+      { name: "Local note", url: "/notes/readme.txt", format: "TXT" },
+    ],
+  };
+  fetchImpl = async () => jsonResponse({ success: true, result: { count: 1, results: [detailed] } });
+  await click(tab("Canlı açık veri"), "live tab");
+  await setControl(control("Canlı NASA dataset araması"), "detailed");
+  await click(button("Canlı dataset ara"), "live search");
+  await waitFor(() => assert.match(text(), /Detailed Dataset/), "detailed dataset");
+
+  const card = document.querySelector("article");
+  assert.ok(card);
+  const toggle = () => [...card.querySelectorAll("button")]
+    .find((element) => normalizedText(element.textContent).includes("Detayları"));
+  assert.equal(toggle().getAttribute("aria-expanded"), "false");
+  const detailsId = toggle().getAttribute("aria-controls");
+  assert.ok(detailsId && card.contains(document.getElementById(detailsId)));
+  assert.ok(card.querySelector("p.line-clamp-3"));
+  assert.equal(card.textContent.includes("Local note"), false);
+  for (const name of ["Archive", "Mirror", "API"]) assert.ok(card.textContent.includes(name));
+
+  await click(toggle(), "expand dataset details");
+  assert.equal(toggle().getAttribute("aria-expanded"), "true");
+  assert.equal(card.querySelector("p.line-clamp-3"), null);
+  assert.match(card.textContent, /Tam açıklama metni/);
+  for (const label of ["Dataset ID", "Kayıt adı", "Sağlayıcı", "Son değişiklik", "Temalar", "Kaynak sayısı", "Dataset URL", "Tüm kaynaklar"]) {
+    assert.ok(card.textContent.includes(label), `Missing expanded metadata: ${label}`);
+  }
+  for (const name of ["Archive", "Mirror", "API", "Local note"]) assert.ok(card.textContent.includes(name));
+  assert.ok(card.textContent.includes("/notes/readme.txt"));
+  assert.equal(fetchCalls.length, 1);
+
+  await click(toggle(), "collapse dataset details");
+  assert.equal(toggle().getAttribute("aria-expanded"), "false");
+  assert.ok(card.querySelector("p.line-clamp-3"));
+  assert.equal(card.textContent.includes("Local note"), false);
+  assert.equal(fetchCalls.length, 1);
+});
+
 test("NASA Bilim instances keep tab and panel ids unique", async () => {
   const secondContainer = document.createElement("div");
   document.body.append(secondContainer);
