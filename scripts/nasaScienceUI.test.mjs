@@ -55,6 +55,30 @@ let root;
 let container;
 let fetchCalls;
 let fetchImpl;
+let downloadCalls = [];
+const objectUrlCalls = new Map();
+let objectUrlSequence = 0;
+
+// jsdom has no object URL implementation. These process-local mocks also keep
+// downloadBlob's delayed revoke harmless after each individual test.
+Object.defineProperty(URL, "createObjectURL", {
+  configurable: true,
+  value: (blob) => {
+    const url = `blob:mock-${++objectUrlSequence}`;
+    const call = { blob, url, filename: "", href: "" };
+    downloadCalls.push(call);
+    objectUrlCalls.set(url, call);
+    return url;
+  },
+});
+Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: () => {} });
+dom.window.HTMLAnchorElement.prototype.click = function () {
+  const call = objectUrlCalls.get(this.href) ?? downloadCalls.at(-1);
+  if (call) {
+    call.filename = this.download;
+    call.href = this.href;
+  }
+};
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const text = () => document.body.textContent ?? "";
@@ -149,6 +173,9 @@ const livePayload = {
 
 beforeEach(async () => {
   localStorage.clear();
+  downloadCalls = [];
+  objectUrlCalls.clear();
+  objectUrlSequence = 0;
   fetchCalls = [];
   fetchImpl = async () => {
     throw new Error("Unexpected network request");
@@ -511,6 +538,43 @@ test("live dataset details expand to full metadata and every resource without fe
   assert.ok(card.querySelector("p.line-clamp-3"));
   assert.equal(card.textContent.includes("Local note"), false);
   assert.equal(fetchCalls.length, 1);
+});
+
+test("live export downloads only visible filtered and sorted datasets", async () => {
+  fetchImpl = async () => jsonResponse(livePayload);
+  await click(tab("Canlı açık veri"), "live tab");
+  await setControl(control("Canlı NASA dataset araması"), "hubble");
+  await click(button("Canlı dataset ara"), "live search");
+  await waitFor(() => assert.match(text(), /Canlı sonuçlar/), "export source results");
+
+  const csvButton = button("CSV indir");
+  const jsonButton = button("JSON indir");
+  assert.ok(csvButton && jsonButton);
+  await setControl(control("Canlı sonuçlarda ara"), "gamma");
+  await setControl(control("Canlı sonuç sıralaması"), "title");
+  await click(csvButton, "CSV export");
+  assert.equal(downloadCalls.length, 1);
+  assert.equal(downloadCalls[0].filename, "nasa-live-results.csv");
+  assert.equal(downloadCalls[0].blob.type, "text/csv;charset=utf-8");
+  const csv = await downloadCalls[0].blob.text();
+  assert.ok(csv.includes('"Gamma"'));
+  assert.ok(!csv.includes('"Beta"'));
+  assert.ok(!csv.includes('"Alpha"'));
+
+  await setControl(control("Canlı sonuçlarda ara"), "");
+  await setControl(control("Canlı sonuç sıralaması"), "maintainer");
+  await click(jsonButton, "JSON export");
+  assert.equal(downloadCalls.length, 2);
+  assert.equal(downloadCalls[1].filename, "nasa-live-results.json");
+  assert.equal(downloadCalls[1].blob.type, "application/json;charset=utf-8");
+  const exported = JSON.parse(await downloadCalls[1].blob.text());
+  assert.deepEqual(exported.map(({ id }) => id), ["gamma", "alpha", "beta"]);
+  assert.equal(fetchCalls.length, 1, "exports must not trigger another NASA request");
+
+  await setControl(control("Canlı sonuçlarda ara"), "no-such-result");
+  assert.equal(button("CSV indir").disabled, true);
+  assert.equal(button("JSON indir").disabled, true);
+  assert.equal(downloadCalls.length, 2);
 });
 
 test("NASA Bilim instances keep tab and panel ids unique", async () => {

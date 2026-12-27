@@ -4,6 +4,7 @@ import {
   Building2,
   ChevronRight,
   Database,
+  Download,
   ExternalLink,
   Film,
   FlaskConical,
@@ -19,7 +20,8 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { NasaMediaGallery } from "./NasaMedia";
-import { allNasaMedia, filterNasaMedia } from "@/lib/nasaMedia";
+import { allNasaMedia, downloadBlob, filterNasaMedia } from "@/lib/nasaMedia";
+import { createNasaLiveExport, type NasaLiveExportFormat } from "@/lib/nasaLiveExport";
 import { filterAndSortNasaLiveDatasets, getNasaLiveThemes, type NasaLiveSort } from "@/lib/nasaLiveResults";
 import { loadNasaScienceSessionState, saveNasaScienceSessionState } from "@/lib/nasaScienceState";
 import {
@@ -519,6 +521,10 @@ export function NasaScience() {
     setLiveTheme("all");
     setLiveSort("default");
   };
+  const exportLiveResults = (format: NasaLiveExportFormat) => {
+    const file = createNasaLiveExport(visibleLiveDatasets, format);
+    downloadBlob(new Blob([file.content], { type: file.mimeType }), file.filename);
+  };
   const runLiveQuery = async (rawQuery: string) => {
     const q = rawQuery.trim();
     invalidateLive();
@@ -990,6 +996,22 @@ export function NasaScience() {
                     <option value="modified-desc">Değişiklik: yeni → eski</option>
                     <option value="modified-asc">Değişiklik: eski → yeni</option>
                   </select>
+                  <button
+                    type="button"
+                    className="btn border-white/15 bg-white/5 text-white/70 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                    disabled={!visibleLiveDatasets.length}
+                    onClick={() => exportLiveResults("csv")}
+                  >
+                    <Download className="size-3.5" /> CSV indir
+                  </button>
+                  <button
+                    type="button"
+                    className="btn border-white/15 bg-white/5 text-white/70 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                    disabled={!visibleLiveDatasets.length}
+                    onClick={() => exportLiveResults("json")}
+                  >
+                    <Download className="size-3.5" /> JSON indir
+                  </button>
                 </div>
               )}
               {live.datasets.length > 0 ? (
