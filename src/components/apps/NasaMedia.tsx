@@ -40,6 +40,7 @@ function MediaCard({ item, onOpen }: { item: NasaMediaItem; onOpen: (trigger: HT
       onClick={(event) => onOpen(event.currentTarget)}
       className="group overflow-hidden rounded-[4px] border border-white/10 bg-white/[0.035] text-left transition-colors hover:border-sky-300/40 hover:bg-sky-300/[0.07]"
       aria-label={`${media.title} yerel medyasını aç`}
+      aria-haspopup="dialog"
     >
       <span className="relative block aspect-[16/10] overflow-hidden bg-black">
         {poster ? (

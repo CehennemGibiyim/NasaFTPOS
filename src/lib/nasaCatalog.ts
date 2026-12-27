@@ -176,7 +176,7 @@ export function parseNasaPackageSearch(input: unknown): { count: number; dataset
         maintainer: text(raw.maintainer).trim() || text(organization?.title).trim() || "NASA",
         modified: text(raw.metadata_modified).trim() || text(raw.metadata_created).trim(),
         themes: [...new Set(themes)],
-        resources: resources.slice(0, 6),
+        resources,
         url: `https://data.nasa.gov/dataset/${encodeURIComponent(name)}`,
       },
     ];
